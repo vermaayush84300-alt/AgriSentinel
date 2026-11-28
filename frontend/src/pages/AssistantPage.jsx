@@ -71,7 +71,7 @@ export default function AssistantPage({
         ...prev,
         {
           role: 'assistant',
-          content: 'I encountered an error retrieving structured records from the database. Please verify your connection to the AgriVision API.',
+          content: 'I encountered an error retrieving structured records from the database. Please verify your connection to the AgriSentinel API.',
           evidence_package: null
         }
       ]);

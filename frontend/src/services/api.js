@@ -1111,6 +1111,8 @@ export const getDroughtHistory = (regionId) => api.get(`/drought/history?region_
 export const getDroughtIndicators = () => api.get('/drought/indicators');
 
 export const chatAssistant = (data) => api.post('/assistant/chat', data);
+export const getAssistantHistory = (sessionId) => api.get(`/assistant/history/${sessionId}`);
+export const clearAssistantHistory = (sessionId) => api.delete(`/assistant/history/${sessionId}`);
 export const explainIndicator = (data) => api.post('/assistant/explain', data);
 export const explainPrediction = (data) => api.post('/assistant/explain', data);
 

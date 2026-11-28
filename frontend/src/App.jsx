@@ -1,6 +1,7 @@
 import React, { useState, useEffect, Component } from 'react';
 import Sidebar from './components/Sidebar';
 import Navbar from './components/Navbar';
+import FloatingChatbot from './components/FloatingChatbot';
 import LandingPage from './pages/LandingPage';
 import DashboardPage from './pages/DashboardPage';
 import SatelliteExplorerPage from './pages/SatelliteExplorerPage';
@@ -199,12 +200,19 @@ export default function App() {
   // Standalone Full-Page Showcase Landing Page
   if (activeTab === 'landing') {
     return (
-      <LandingPage 
-        setActiveTab={setActiveTab} 
-        onSelectRegion={handleSelectRegion}
-        regions={allRegions}
-        backendOnline={backendOnline}
-      />
+      <>
+        <LandingPage 
+          setActiveTab={setActiveTab} 
+          onSelectRegion={handleSelectRegion}
+          regions={allRegions}
+          backendOnline={backendOnline}
+        />
+        <FloatingChatbot
+          selectedRegion={selectedRegion}
+          regions={allRegions}
+          backendOnline={backendOnline}
+        />
+      </>
     );
   }
 
@@ -367,6 +375,13 @@ export default function App() {
         </main>
 
       </div>
+
+      {/* 3. Floating AI Assistant Chatbot (Bottom-Right) */}
+      <FloatingChatbot
+        selectedRegion={selectedRegion}
+        regions={allRegions}
+        backendOnline={backendOnline}
+      />
 
     </div>
   );

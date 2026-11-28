@@ -15,7 +15,7 @@ def test_api_health():
         assert res.status_code == 200
         data = res.json()
         assert data["status"] == "healthy"
-        assert "AgriVision" in data["service"]
+        assert "AgriSentinel" in data["service"]
 
 def test_get_regions():
     with TestClient(app) as client:

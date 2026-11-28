@@ -132,6 +132,7 @@ class AssistantChatRequest(BaseModel):
     session_id: str = "default-session"
     region_id: Optional[int] = None
     query: str
+    history: Optional[List[Dict[str, Any]]] = None
 
 class AssistantChatResponse(BaseModel):
     answer: str

@@ -41,8 +41,6 @@ export default function Sidebar({
       items: [
         { id: 'stress', label: 'Crop Stress Detection', icon: AlertTriangle },
         { id: 'drought', label: 'Drought Assessment', icon: Flame },
-        { id: 'assistant', label: 'Agronomist Assistant', icon: Bot },
-        { id: 'performance', label: 'Model Performance', icon: BrainCircuit },
       ]
     },
     {
@@ -76,7 +74,7 @@ export default function Sidebar({
             </div>
             <div>
               <div className="font-bold text-base tracking-tight text-white leading-tight">
-                AgriVision <span className="text-emerald-400 font-semibold">AI</span>
+                Agri<span className="text-emerald-400 font-semibold">Sentinel</span>
               </div>
               <p className="text-[13px] text-[#8fa597] font-medium tracking-wide uppercase mt-0.5">
                 Earth Observation
