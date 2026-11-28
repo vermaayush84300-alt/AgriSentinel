@@ -1,0 +1,510 @@
+// Comprehensive Biophysical & Agro-Climatic Dataset for all 36 Indian States & Union Territories
+export const INDIA_STATE_DATA = {
+  "Andaman and Nicobar": { 
+    ndvi: 0.85, 
+    ndmi: 0.52, 
+    rain_anom: 18.0, 
+    soil_m: 0.32, 
+    temp_anom: 0.2, 
+    status: "Healthy Rainforest", 
+    color: "#14532d",
+    latitude: 11.74,
+    longitude: 92.65,
+    rainfall_mm: 520,
+    drought_category: "Low Concern"
+  },
+  "Andhra Pradesh": { 
+    ndvi: 0.44, 
+    ndmi: 0.14, 
+    rain_anom: -32.0, 
+    soil_m: 0.14, 
+    temp_anom: 2.1, 
+    status: "Moderate Stress", 
+    color: "#f97316",
+    latitude: 15.91,
+    longitude: 79.74,
+    rainfall_mm: 210,
+    drought_category: "Moderate Concern"
+  },
+  "Arunachal Pradesh": { 
+    ndvi: 0.86, 
+    ndmi: 0.54, 
+    rain_anom: 20.0, 
+    soil_m: 0.34, 
+    temp_anom: -0.4, 
+    status: "Dense Forest Canopy", 
+    color: "#14532d",
+    latitude: 28.21,
+    longitude: 94.72,
+    rainfall_mm: 580,
+    drought_category: "Normal Indicators"
+  },
+  "Assam": { 
+    ndvi: 0.81, 
+    ndmi: 0.48, 
+    rain_anom: 14.0, 
+    soil_m: 0.30, 
+    temp_anom: 0.3, 
+    status: "Healthy Vegetation", 
+    color: "#15803d",
+    latitude: 26.20,
+    longitude: 92.93,
+    rainfall_mm: 490,
+    drought_category: "Normal Indicators"
+  },
+  "Bihar": { 
+    ndvi: 0.67, 
+    ndmi: 0.34, 
+    rain_anom: 2.0, 
+    soil_m: 0.25, 
+    temp_anom: 0.5, 
+    status: "Healthy Vegetation", 
+    color: "#22c55e",
+    latitude: 25.09,
+    longitude: 85.31,
+    rainfall_mm: 340,
+    drought_category: "Low Concern"
+  },
+  "Chandigarh": { 
+    ndvi: 0.58, 
+    ndmi: 0.28, 
+    rain_anom: -2.0, 
+    soil_m: 0.22, 
+    temp_anom: 0.8, 
+    status: "Normal / Watch", 
+    color: "#84cc16",
+    latitude: 30.73,
+    longitude: 76.77,
+    rainfall_mm: 295,
+    drought_category: "Low Concern"
+  },
+  "Chhattisgarh": { 
+    ndvi: 0.72, 
+    ndmi: 0.40, 
+    rain_anom: 5.0, 
+    soil_m: 0.27, 
+    temp_anom: 0.4, 
+    status: "Healthy Forest/Agri", 
+    color: "#16a34a",
+    latitude: 21.27,
+    longitude: 81.86,
+    rainfall_mm: 375,
+    drought_category: "Low Concern"
+  },
+  "Dadra and Nagar Haveli": { 
+    ndvi: 0.56, 
+    ndmi: 0.26, 
+    rain_anom: -4.0, 
+    soil_m: 0.21, 
+    temp_anom: 0.9, 
+    status: "Normal / Watch", 
+    color: "#84cc16",
+    latitude: 20.18,
+    longitude: 73.01,
+    rainfall_mm: 285,
+    drought_category: "Moderate Concern"
+  },
+  "Daman and Diu": { 
+    ndvi: 0.50, 
+    ndmi: 0.20, 
+    rain_anom: -8.0, 
+    soil_m: 0.19, 
+    temp_anom: 1.1, 
+    status: "Watch", 
+    color: "#eab308",
+    latitude: 20.42,
+    longitude: 72.83,
+    rainfall_mm: 260,
+    drought_category: "Moderate Concern"
+  },
+  "Delhi": { 
+    ndvi: 0.52, 
+    ndmi: 0.22, 
+    rain_anom: -10.0, 
+    soil_m: 0.18, 
+    temp_anom: 1.8, 
+    status: "Urban / Watch", 
+    color: "#eab308",
+    latitude: 28.70,
+    longitude: 77.10,
+    rainfall_mm: 240,
+    drought_category: "Moderate Concern"
+  },
+  "Goa": { 
+    ndvi: 0.79, 
+    ndmi: 0.45, 
+    rain_anom: 11.0, 
+    soil_m: 0.29, 
+    temp_anom: 0.3, 
+    status: "Healthy Coastal Canopy", 
+    color: "#15803d",
+    latitude: 15.29,
+    longitude: 74.12,
+    rainfall_mm: 480,
+    drought_category: "Normal Indicators"
+  },
+  "Gujarat": { 
+    ndvi: 0.49, 
+    ndmi: 0.19, 
+    rain_anom: -18.0, 
+    soil_m: 0.17, 
+    temp_anom: 1.6, 
+    status: "Moderate Stress", 
+    color: "#ea580c",
+    latitude: 22.25,
+    longitude: 71.19,
+    rainfall_mm: 235,
+    drought_category: "Moderate Concern"
+  },
+  "Haryana": { 
+    ndvi: 0.69, 
+    ndmi: 0.36, 
+    rain_anom: -1.0, 
+    soil_m: 0.26, 
+    temp_anom: 0.7, 
+    status: "Healthy Agricultural", 
+    color: "#22c55e",
+    latitude: 29.05,
+    longitude: 76.08,
+    rainfall_mm: 310,
+    drought_category: "Low Concern"
+  },
+  "Himachal Pradesh": { 
+    ndvi: 0.75, 
+    ndmi: 0.43, 
+    rain_anom: 6.0, 
+    soil_m: 0.28, 
+    temp_anom: -0.2, 
+    status: "Healthy Mountain Forest", 
+    color: "#15803d",
+    latitude: 31.10,
+    longitude: 77.17,
+    rainfall_mm: 410,
+    drought_category: "Normal Indicators"
+  },
+  "Jammu and Kashmir": { 
+    ndvi: 0.70, 
+    ndmi: 0.38, 
+    rain_anom: 3.0, 
+    soil_m: 0.26, 
+    temp_anom: -0.5, 
+    status: "Healthy Valley Canopy", 
+    color: "#22c55e",
+    latitude: 33.77,
+    longitude: 76.57,
+    rainfall_mm: 380,
+    drought_category: "Normal Indicators"
+  },
+  "Jharkhand": { 
+    ndvi: 0.64, 
+    ndmi: 0.32, 
+    rain_anom: -3.0, 
+    soil_m: 0.23, 
+    temp_anom: 0.6, 
+    status: "Healthy / Watch", 
+    color: "#84cc16",
+    latitude: 23.61,
+    longitude: 85.27,
+    rainfall_mm: 325,
+    drought_category: "Low Concern"
+  },
+  "Karnataka": { 
+    ndvi: 0.56, 
+    ndmi: 0.26, 
+    rain_anom: -14.0, 
+    soil_m: 0.21, 
+    temp_anom: 1.2, 
+    status: "Watch / Moderate", 
+    color: "#eab308",
+    latitude: 15.31,
+    longitude: 75.71,
+    rainfall_mm: 275,
+    drought_category: "Moderate Concern"
+  },
+  "Kerala": { 
+    ndvi: 0.82, 
+    ndmi: 0.50, 
+    rain_anom: 15.0, 
+    soil_m: 0.31, 
+    temp_anom: 0.1, 
+    status: "Dense Western Ghats", 
+    color: "#14532d",
+    latitude: 10.85,
+    longitude: 76.27,
+    rainfall_mm: 530,
+    drought_category: "Normal Indicators"
+  },
+  "Ladakh": { 
+    ndvi: 0.28, 
+    ndmi: 0.08, 
+    rain_anom: -28.0, 
+    soil_m: 0.10, 
+    temp_anom: -1.2, 
+    status: "High Cold Arid Desert", 
+    color: "#dc2626",
+    latitude: 34.15,
+    longitude: 77.57,
+    rainfall_mm: 110,
+    drought_category: "High Concern"
+  },
+  "Lakshadweep": { 
+    ndvi: 0.62, 
+    ndmi: 0.32, 
+    rain_anom: 4.0, 
+    soil_m: 0.24, 
+    temp_anom: 0.3, 
+    status: "Tropical Flora", 
+    color: "#22c55e",
+    latitude: 10.56,
+    longitude: 72.64,
+    rainfall_mm: 360,
+    drought_category: "Normal Indicators"
+  },
+  "Madhya Pradesh": { 
+    ndvi: 0.60, 
+    ndmi: 0.29, 
+    rain_anom: -5.0, 
+    soil_m: 0.23, 
+    temp_anom: 0.9, 
+    status: "Normal / Watch", 
+    color: "#eab308",
+    latitude: 22.97,
+    longitude: 78.65,
+    rainfall_mm: 295,
+    drought_category: "Moderate Concern"
+  },
+  "Maharashtra": { 
+    ndvi: 0.48, 
+    ndmi: 0.18, 
+    rain_anom: -24.0, 
+    soil_m: 0.16, 
+    temp_anom: 1.9, 
+    status: "Moderate Stress", 
+    color: "#ea580c",
+    latitude: 19.75,
+    longitude: 75.71,
+    rainfall_mm: 245,
+    drought_category: "Moderate Concern"
+  },
+  "Manipur": { 
+    ndvi: 0.78, 
+    ndmi: 0.44, 
+    rain_anom: 10.0, 
+    soil_m: 0.28, 
+    temp_anom: 0.2, 
+    status: "Healthy Forest", 
+    color: "#15803d",
+    latitude: 24.66,
+    longitude: 93.90,
+    rainfall_mm: 440,
+    drought_category: "Normal Indicators"
+  },
+  "Meghalaya": { 
+    ndvi: 0.84, 
+    ndmi: 0.50, 
+    rain_anom: 22.0, 
+    soil_m: 0.33, 
+    temp_anom: -0.1, 
+    status: "Evergreen Rainforest", 
+    color: "#14532d",
+    latitude: 25.46,
+    longitude: 91.36,
+    rainfall_mm: 620,
+    drought_category: "Normal Indicators"
+  },
+  "Mizoram": { 
+    ndvi: 0.81, 
+    ndmi: 0.47, 
+    rain_anom: 14.0, 
+    soil_m: 0.30, 
+    temp_anom: 0.2, 
+    status: "Healthy Forest", 
+    color: "#15803d",
+    latitude: 23.16,
+    longitude: 92.93,
+    rainfall_mm: 470,
+    drought_category: "Normal Indicators"
+  },
+  "Nagaland": { 
+    ndvi: 0.80, 
+    ndmi: 0.46, 
+    rain_anom: 12.0, 
+    soil_m: 0.29, 
+    temp_anom: 0.1, 
+    status: "Healthy Forest", 
+    color: "#15803d",
+    latitude: 26.15,
+    longitude: 94.56,
+    rainfall_mm: 450,
+    drought_category: "Normal Indicators"
+  },
+  "Odisha": { 
+    ndvi: 0.55, 
+    ndmi: 0.25, 
+    rain_anom: -15.0, 
+    soil_m: 0.21, 
+    temp_anom: 1.0, 
+    status: "Watch", 
+    color: "#eab308",
+    latitude: 20.95,
+    longitude: 85.09,
+    rainfall_mm: 280,
+    drought_category: "Moderate Concern"
+  },
+  "Puducherry": { 
+    ndvi: 0.60, 
+    ndmi: 0.30, 
+    rain_anom: -2.0, 
+    soil_m: 0.23, 
+    temp_anom: 0.5, 
+    status: "Coastal Vegetation", 
+    color: "#84cc16",
+    latitude: 11.94,
+    longitude: 79.80,
+    rainfall_mm: 310,
+    drought_category: "Low Concern"
+  },
+  "Punjab": { 
+    ndvi: 0.72, 
+    ndmi: 0.38, 
+    rain_anom: 4.5, 
+    soil_m: 0.28, 
+    temp_anom: 0.4, 
+    status: "Healthy Irrigated Crop", 
+    color: "#16a34a",
+    latitude: 31.14,
+    longitude: 75.34,
+    rainfall_mm: 330,
+    drought_category: "Normal Indicators"
+  },
+  "Rajasthan": { 
+    ndvi: 0.31, 
+    ndmi: 0.08, 
+    rain_anom: -44.0, 
+    soil_m: 0.11, 
+    temp_anom: 2.8, 
+    status: "Severe Stress / Arid", 
+    color: "#dc2626",
+    latitude: 27.02,
+    longitude: 74.21,
+    rainfall_mm: 125,
+    drought_category: "High Concern"
+  },
+  "Sikkim": { 
+    ndvi: 0.80, 
+    ndmi: 0.47, 
+    rain_anom: 12.0, 
+    soil_m: 0.30, 
+    temp_anom: -0.6, 
+    status: "Himalayan Forest", 
+    color: "#15803d",
+    latitude: 27.53,
+    longitude: 88.51,
+    rainfall_mm: 490,
+    drought_category: "Normal Indicators"
+  },
+  "Tamil Nadu": { 
+    ndvi: 0.62, 
+    ndmi: 0.31, 
+    rain_anom: -6.0, 
+    soil_m: 0.22, 
+    temp_anom: 0.7, 
+    status: "Healthy / Watch", 
+    color: "#84cc16",
+    latitude: 11.12,
+    longitude: 78.65,
+    rainfall_mm: 305,
+    drought_category: "Low Concern"
+  },
+  "Telangana": { 
+    ndvi: 0.53, 
+    ndmi: 0.22, 
+    rain_anom: -16.0, 
+    soil_m: 0.19, 
+    temp_anom: 1.5, 
+    status: "Moderate Stress", 
+    color: "#ea580c",
+    latitude: 18.11,
+    longitude: 79.01,
+    rainfall_mm: 260,
+    drought_category: "Moderate Concern"
+  },
+  "Tripura": { 
+    ndvi: 0.77, 
+    ndmi: 0.43, 
+    rain_anom: 9.0, 
+    soil_m: 0.28, 
+    temp_anom: 0.4, 
+    status: "Healthy Forest", 
+    color: "#16a34a",
+    latitude: 23.94,
+    longitude: 91.98,
+    rainfall_mm: 430,
+    drought_category: "Normal Indicators"
+  },
+  "Uttar Pradesh": { 
+    ndvi: 0.68, 
+    ndmi: 0.35, 
+    rain_anom: 2.0, 
+    soil_m: 0.26, 
+    temp_anom: 0.6, 
+    status: "Healthy Gangetic Basin", 
+    color: "#22c55e",
+    latitude: 26.84,
+    longitude: 80.94,
+    rainfall_mm: 320,
+    drought_category: "Low Concern"
+  },
+  "Uttarakhand": { 
+    ndvi: 0.76, 
+    ndmi: 0.44, 
+    rain_anom: 7.0, 
+    soil_m: 0.29, 
+    temp_anom: -0.3, 
+    status: "Healthy Forest", 
+    color: "#15803d",
+    latitude: 30.06,
+    longitude: 79.01,
+    rainfall_mm: 420,
+    drought_category: "Normal Indicators"
+  },
+  "West Bengal": { 
+    ndvi: 0.74, 
+    ndmi: 0.42, 
+    rain_anom: 8.0, 
+    soil_m: 0.29, 
+    temp_anom: 0.4, 
+    status: "Healthy Deltaic Basin", 
+    color: "#16a34a",
+    latitude: 22.98,
+    longitude: 87.85,
+    rainfall_mm: 390,
+    drought_category: "Normal Indicators"
+  }
+};
+
+// Aliases to handle alternate naming conventions (e.g., Orissa -> Odisha, Uttaranchal -> Uttarakhand)
+export const STATE_ALIASES = {
+  "orissa": "Odisha",
+  "uttaranchal": "Uttarakhand",
+  "jammu & kashmir": "Jammu and Kashmir",
+  "j&k": "Jammu and Kashmir"
+};
+
+export function getStateData(stateName) {
+  if (!stateName) return null;
+  const normalized = stateName.trim();
+  if (INDIA_STATE_DATA[normalized]) return INDIA_STATE_DATA[normalized];
+  
+  const lower = normalized.toLowerCase();
+  if (STATE_ALIASES[lower] && INDIA_STATE_DATA[STATE_ALIASES[lower]]) {
+    return INDIA_STATE_DATA[STATE_ALIASES[lower]];
+  }
+
+  for (const [key, val] of Object.entries(INDIA_STATE_DATA)) {
+    if (key.toLowerCase() === lower || key.toLowerCase().includes(lower) || lower.includes(key.toLowerCase())) {
+      return val;
+    }
+  }
+  return null;
+}
