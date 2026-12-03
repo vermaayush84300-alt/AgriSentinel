@@ -31,6 +31,7 @@ export default function FloatingChatbot({
   const [inputQuery, setInputQuery] = useState('');
   const [loading, setLoading] = useState(false);
   const [expandedEvidenceIdx, setExpandedEvidenceIdx] = useState(null);
+  const [showQuickQuestions, setShowQuickQuestions] = useState(true);
 
   const initialGreeting = {
     role: 'assistant',
@@ -173,7 +174,7 @@ export default function FloatingChatbot({
         return (
           <code
             key={pIdx}
-            className="bg-slate-100 text-indigo-700 px-1.5 py-0.5 rounded text-[12px] font-mono border border-slate-200"
+            className="bg-sky-50 text-sky-800 px-1.5 py-0.5 rounded text-[12px] font-mono border border-sky-200"
           >
             {part.slice(1, -1)}
           </code>
@@ -217,7 +218,7 @@ export default function FloatingChatbot({
             const clean = trimmed.replace(/^(•|[-\*]\s+)\s*/, '');
             return (
               <div key={idx} className="flex items-start gap-2 ml-1 text-[13px] text-slate-700">
-                <span className="text-indigo-600 font-bold shrink-0 mt-0.5">•</span>
+                <span className="text-sky-600 font-bold shrink-0 mt-0.5">•</span>
                 <span>{renderInlineFormatting(clean)}</span>
               </div>
             );
@@ -227,7 +228,7 @@ export default function FloatingChatbot({
           if (/^\d+\.\s/.test(trimmed)) {
             return (
               <div key={idx} className="flex items-start gap-2 ml-1 text-[13px] text-slate-700">
-                <span className="text-indigo-600 font-semibold shrink-0">{trimmed.match(/^\d+\./)[0]}</span>
+                <span className="text-sky-600 font-semibold shrink-0">{trimmed.match(/^\d+\./)[0]}</span>
                 <span>{renderInlineFormatting(trimmed.replace(/^\d+\.\s*/, ''))}</span>
               </div>
             );
@@ -254,27 +255,27 @@ export default function FloatingChatbot({
 
   return (
     <>
-      {/* 1. CHROME-ATTACHED RIGHT-EDGE FLOATING LAUNCHER */}
+      {/* 1. CHROME-ATTACHED RIGHT-EDGE FLOATING LAUNCHER (Light Theme) */}
       {!isOpen && (
         <div className="fixed bottom-6 right-0 z-50">
           <button
             onClick={() => setIsOpen(true)}
-            className="flex items-center gap-2.5 pl-3.5 pr-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-l-full shadow-xl shadow-slate-900/25 border border-r-0 border-slate-700 hover:border-sky-400/60 transition-all duration-200 cursor-pointer group select-none"
+            className="flex items-center gap-2.5 pl-3.5 pr-4 py-2.5 bg-white hover:bg-sky-50 text-slate-800 rounded-l-full shadow-lg shadow-slate-300/50 border border-r-0 border-slate-200 hover:border-sky-300 transition-all duration-200 cursor-pointer group select-none"
             aria-label="Open AgriSentinel AI Assistant"
           >
             <div className="relative">
-              <div className="w-8 h-8 rounded-full bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-300 group-hover:bg-sky-500/25 transition">
-                <Bot className="w-4 h-4 text-sky-300" />
+              <div className="w-8 h-8 rounded-full bg-sky-100 border border-sky-200 flex items-center justify-center text-sky-600 group-hover:bg-sky-200/70 transition">
+                <Bot className="w-4 h-4 text-sky-600" />
               </div>
               <span
-                className={`absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-slate-900 ${
-                  backendOnline ? 'bg-sky-400 animate-pulse' : 'bg-amber-400'
+                className={`absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white ${
+                  backendOnline ? 'bg-sky-500 animate-pulse' : 'bg-amber-400'
                 }`}
               />
             </div>
             <div className="text-left hidden sm:block">
-              <div className="text-xs font-bold text-white tracking-wide">AgriSentinel AI</div>
-              <div className="text-[10.5px] text-sky-300 font-medium leading-none mt-0.5">
+              <div className="text-xs font-bold text-slate-900 tracking-wide">AgriSentinel AI</div>
+              <div className="text-[10.5px] text-sky-600 font-medium leading-none mt-0.5">
                 {currentRegion.district || currentRegion.name.split(' ')[0]} Context
               </div>
             </div>
@@ -282,29 +283,29 @@ export default function FloatingChatbot({
         </div>
       )}
 
-      {/* 2. CHROME SIDE-PANEL DOCKED CHATBOT (Attached flush to browser right edge) */}
+      {/* 2. CHROME SIDE-PANEL DOCKED CHATBOT (Light Sky & Clean White Palette) */}
       {isOpen && (
         <div
           className="fixed inset-y-0 right-0 z-50 w-full sm:w-[420px] md:w-[450px]
-                     bg-white text-slate-800 shadow-2xl shadow-slate-900/25 border-l border-slate-200
+                     bg-white text-slate-800 shadow-2xl shadow-slate-400/30 border-l border-slate-200
                      flex flex-col overflow-hidden select-text transition-all duration-200"
         >
-          {/* Header */}
-          <div className="px-4 py-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+          {/* Light Airy Header */}
+          <div className="px-4 py-3 bg-gradient-to-r from-sky-50 via-white to-indigo-50 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="relative w-8 h-8 rounded-lg bg-slate-800 border border-sky-400/30 flex items-center justify-center text-white shrink-0">
-                <Bot className="w-4 h-4 text-sky-300" />
-                <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-sky-400 border border-slate-900" />
+              <div className="relative w-8 h-8 rounded-lg bg-sky-100 border border-sky-200 flex items-center justify-center text-sky-600 shrink-0">
+                <Bot className="w-4 h-4 text-sky-600" />
+                <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-sky-500 border border-white" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <h3 className="font-bold text-sm text-white truncate">AgriSentinel Assistant</h3>
-                  <span className="text-[10px] font-mono uppercase bg-sky-500/15 text-sky-300 px-1.5 py-0.5 rounded border border-sky-400/30">
+                  <h3 className="font-bold text-sm text-slate-900 truncate">AgriSentinel Assistant</h3>
+                  <span className="text-[10px] font-mono uppercase bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded border border-sky-200 font-semibold">
                     Grounded
                   </span>
                 </div>
-                <p className="text-[11.5px] text-slate-300 truncate flex items-center gap-1 mt-0.5">
-                  <Satellite className="w-3 h-3 text-sky-400 shrink-0" />
+                <p className="text-[11.5px] text-slate-500 truncate flex items-center gap-1 mt-0.5">
+                  <Satellite className="w-3 h-3 text-sky-600 shrink-0" />
                   <span className="truncate">{currentRegion.name}</span>
                 </p>
               </div>
@@ -314,7 +315,7 @@ export default function FloatingChatbot({
             <div className="flex items-center gap-1 shrink-0">
               <button
                 onClick={handleNewChat}
-                className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer"
                 title="Start New Chat"
                 aria-label="Start New Chat"
               >
@@ -322,7 +323,7 @@ export default function FloatingChatbot({
               </button>
               <button
                 onClick={() => setIsOpen(false)}
-                className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer"
                 title="Minimize Chatbot"
                 aria-label="Minimize Chatbot"
               >
@@ -330,7 +331,7 @@ export default function FloatingChatbot({
               </button>
               <button
                 onClick={() => setIsOpen(false)}
-                className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer"
                 title="Close Chatbot"
                 aria-label="Close Chatbot"
               >
@@ -340,20 +341,20 @@ export default function FloatingChatbot({
           </div>
 
           {/* Active Evidence Context Bar */}
-          <div className="px-4 py-2 bg-slate-100 border-b border-slate-200 text-[11px] text-slate-600 flex items-center justify-between gap-2 shrink-0">
+          <div className="px-4 py-2 bg-slate-50 border-b border-slate-200 text-[11px] text-slate-600 flex items-center justify-between gap-2 shrink-0">
             <span className="flex items-center gap-1.5 truncate">
-              <Database className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+              <Database className="w-3.5 h-3.5 text-sky-600 shrink-0" />
               <span className="truncate">
                 Crop: <span className="text-slate-900 font-semibold">{currentRegion.crop_type || 'Field Crops'}</span>
               </span>
             </span>
-            <span className="text-[10.5px] text-indigo-700 font-mono font-semibold shrink-0">
+            <span className="text-[10.5px] text-sky-700 font-mono font-semibold shrink-0">
               Sentinel-2 &bull; SMAP &bull; CHIRPS
             </span>
           </div>
 
           {/* Messages Area */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-slate-50">
+          <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-[#f8fafc]">
             {messages.map((msg, index) => {
               const isUser = msg.role === 'user';
               const hasEvidence = msg.evidence_package && Object.keys(msg.evidence_package).length > 0;
@@ -364,8 +365,8 @@ export default function FloatingChatbot({
                   <div
                     className={`rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed max-w-[90%] shadow-xs ${
                       isUser
-                        ? 'bg-[#1e3a8a] text-white rounded-tr-xs border border-blue-800'
-                        : 'bg-white text-slate-800 rounded-tl-xs border border-slate-200'
+                        ? 'bg-sky-600 text-white rounded-tr-xs border border-sky-500'
+                        : 'bg-white text-slate-700 rounded-tl-xs border border-slate-200'
                     }`}
                   >
                     {!isUser && renderFormattedContent(msg.content)}
@@ -373,10 +374,10 @@ export default function FloatingChatbot({
 
                     {/* Verified Satellite Evidence Package Accordion */}
                     {hasEvidence && (
-                      <div className="mt-2.5 pt-2 border-t border-slate-200">
+                      <div className="mt-2.5 pt-2 border-t border-slate-100">
                         <button
                           onClick={() => setExpandedEvidenceIdx(isEvidenceExpanded ? null : index)}
-                          className="flex items-center justify-between w-full text-[11.5px] font-semibold text-indigo-600 hover:text-indigo-700 py-0.5 cursor-pointer"
+                          className="flex items-center justify-between w-full text-[11.5px] font-semibold text-sky-700 hover:text-sky-800 py-0.5 cursor-pointer"
                         >
                           <span className="flex items-center gap-1.5">
                             <Database className="w-3.5 h-3.5" />
@@ -386,24 +387,24 @@ export default function FloatingChatbot({
                         </button>
 
                         {isEvidenceExpanded && (
-                          <div className="mt-1.5 p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] space-y-1 font-mono text-slate-600">
+                          <div className="mt-1.5 p-2.5 rounded-lg bg-sky-50/70 border border-sky-100 text-[11px] space-y-1 font-mono text-slate-600">
                             {msg.evidence_package.region_name && (
                               <div>Region: <span className="text-slate-900 font-semibold">{msg.evidence_package.region_name}</span></div>
                             )}
                             {msg.evidence_package.ndvi_mean !== undefined && (
-                              <div>NDVI (Mean): <span className="text-indigo-700 font-semibold">{msg.evidence_package.ndvi_mean}</span></div>
+                              <div>NDVI (Mean): <span className="text-sky-800 font-semibold">{msg.evidence_package.ndvi_mean}</span></div>
                             )}
                             {msg.evidence_package.ndmi_mean !== undefined && (
-                              <div>NDMI (Moisture): <span className="text-indigo-700 font-semibold">{msg.evidence_package.ndmi_mean}</span></div>
+                              <div>NDMI (Moisture): <span className="text-sky-800 font-semibold">{msg.evidence_package.ndmi_mean}</span></div>
                             )}
                             {msg.evidence_package.soil_moisture_m3m3 !== undefined && (
-                              <div>Soil Moisture: <span className="text-indigo-700 font-semibold">{msg.evidence_package.soil_moisture_m3m3} m³/m³</span></div>
+                              <div>Soil Moisture: <span className="text-sky-800 font-semibold">{msg.evidence_package.soil_moisture_m3m3} m³/m³</span></div>
                             )}
                             {msg.evidence_package.rainfall_anomaly_pct !== undefined && (
-                              <div>Rainfall Anomaly: <span className="text-indigo-700 font-semibold">{msg.evidence_package.rainfall_anomaly_pct}%</span></div>
+                              <div>Rainfall Anomaly: <span className="text-sky-800 font-semibold">{msg.evidence_package.rainfall_anomaly_pct}%</span></div>
                             )}
                             {msg.evidence_package.overall_stress_level && (
-                              <div>Stress Model: <span className="text-indigo-700 font-semibold">{msg.evidence_package.overall_stress_level}</span></div>
+                              <div>Stress Model: <span className="text-sky-800 font-semibold">{msg.evidence_package.overall_stress_level}</span></div>
                             )}
                           </div>
                         )}
@@ -422,9 +423,9 @@ export default function FloatingChatbot({
             {loading && (
               <div className="flex items-center gap-2 text-xs text-slate-600 bg-white border border-slate-200 rounded-xl px-3 py-2 w-fit shadow-xs">
                 <div className="flex space-x-1">
-                  <div className="w-1.5 h-1.5 bg-indigo-600 rounded-full animate-bounce [animation-delay:-0.3s]" />
-                  <div className="w-1.5 h-1.5 bg-indigo-600 rounded-full animate-bounce [animation-delay:-0.15s]" />
-                  <div className="w-1.5 h-1.5 bg-indigo-600 rounded-full animate-bounce" />
+                  <div className="w-1.5 h-1.5 bg-sky-500 rounded-full animate-bounce [animation-delay:-0.3s]" />
+                  <div className="w-1.5 h-1.5 bg-sky-500 rounded-full animate-bounce [animation-delay:-0.15s]" />
+                  <div className="w-1.5 h-1.5 bg-sky-500 rounded-full animate-bounce" />
                 </div>
                 <span>Analyzing multispectral observations...</span>
               </div>
@@ -433,24 +434,35 @@ export default function FloatingChatbot({
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Quick Questions Suggestions */}
-          {messages.length <= 3 && !loading && (
-            <div className="px-3.5 py-2.5 bg-white border-t border-slate-200 shrink-0">
-              <div className="text-[10.5px] uppercase font-semibold text-slate-500 tracking-wider mb-1.5 flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-indigo-600" />
-                <span>Suggested Questions</span>
+          {/* Always-Accessible Frequent Questions Bar */}
+          {!loading && (
+            <div className="px-3.5 py-2 bg-white border-t border-slate-200 shrink-0">
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="text-[10.5px] uppercase font-semibold text-slate-500 tracking-wider flex items-center gap-1">
+                  <Sparkles className="w-3 h-3 text-sky-600" />
+                  <span>Frequent Questions</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowQuickQuestions(!showQuickQuestions)}
+                  className="text-[10.5px] text-sky-600 hover:text-sky-700 font-medium cursor-pointer"
+                >
+                  {showQuickQuestions ? 'Hide' : 'Show'}
+                </button>
               </div>
-              <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-                {quickQuestions.slice(0, 4).map((q, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => handleSend(q)}
-                    className="whitespace-nowrap px-2.5 py-1 rounded-full text-[11.5px] bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 transition cursor-pointer shrink-0"
-                  >
-                    {q}
-                  </button>
-                ))}
-              </div>
+              {showQuickQuestions && (
+                <div className="flex gap-1.5 overflow-x-auto pb-1">
+                  {quickQuestions.map((q, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => handleSend(q)}
+                      className="whitespace-nowrap px-2.5 py-1 rounded-full text-[11.5px] bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition cursor-pointer shrink-0"
+                    >
+                      {q}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
@@ -470,12 +482,12 @@ export default function FloatingChatbot({
                 onChange={(e) => setInputQuery(e.target.value)}
                 placeholder="Ask about NDVI, NDMI, Sentinel-2, crop stress..."
                 disabled={loading}
-                className="flex-1 bg-slate-50 border border-slate-300 focus:border-indigo-600 text-slate-900 placeholder-slate-400 text-[13px] rounded-xl px-3.5 py-2.5 outline-none transition disabled:opacity-50"
+                className="flex-1 bg-slate-50 border border-slate-200 focus:border-sky-500 focus:bg-white text-slate-800 placeholder-slate-400 text-[13px] rounded-xl px-3.5 py-2.5 outline-none transition disabled:opacity-50"
               />
               <button
                 type="submit"
                 disabled={!inputQuery.trim() || loading}
-                className="p-2.5 rounded-xl bg-[#1e3a8a] hover:bg-[#1e40af] disabled:opacity-40 disabled:hover:bg-[#1e3a8a] text-white shadow-sm transition cursor-pointer shrink-0"
+                className="p-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-40 disabled:hover:bg-sky-600 text-white shadow-xs transition cursor-pointer shrink-0"
                 aria-label="Send query"
               >
                 <Send className="w-4 h-4" />

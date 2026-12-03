@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AgriSentinel AI Assistant</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <div class="panel-shell">
+      <!-- Light Header -->
+      <header class="panel-header">
+        <div class="header-left">
+          <div class="bot-avatar" aria-hidden="true">AI</div>
+          <div class="header-titles">
+            <div class="title-row">
+              <h1>AgriSentinel Assistant</h1>
+              <span class="badge">GROUNDED</span>
+            </div>
+            <p class="subtitle" id="statusSubtitle">Connected to AgriSentinel API</p>
+          </div>
+        </div>
+        <button id="newChatBtn" class="icon-btn" title="Start New Chat" aria-label="Start New Chat">
+          New
+        </button>
+      </header>
+
+      <!-- Controls Bar: Region + Endpoint -->
+      <div class="controls-bar">
+        <select id="regionSelect" class="select-input" aria-label="Select Monitored Region">
+          <option value="1">Marathwada Agricultural Drought Belt (Latur &amp; Jalna)</option>
+        </select>
+        <select id="apiSelect" class="select-input api-select" aria-label="Select API Server">
+          <option value="https://agrisentinel-lyxa.onrender.com">Live Render</option>
+          <option value="http://127.0.0.1:8000">Local :8000</option>
+        </select>
+      </div>
+
+      <!-- Messages -->
+      <main id="messagesArea" class="messages-area"></main>
+
+      <!-- Always-Available Frequent Questions -->
+      <section class="frequent-section">
+        <div class="frequent-header">
+          <span>FREQUENT QUESTIONS</span>
+          <button id="toggleFrequentBtn" type="button" class="link-btn">Hide</button>
+        </div>
+        <div id="frequentChips" class="frequent-chips"></div>
+      </section>
+
+      <!-- Input Footer -->
+      <footer class="input-footer">
+        <form id="chatForm" class="chat-form">
+          <input
+            id="queryInput"
+            type="text"
+            placeholder="Ask about NDVI, NDMI, Sentinel-2, crop stress..."
+            autocomplete="off"
+          />
+          <button id="sendBtn" type="submit" class="send-btn">Send</button>
+        </form>
+        <div class="disclaimer">
+          Anchored in Sentinel-2, NASA SMAP &amp; CHIRPS. No fabricated measurements.
+        </div>
+      </footer>
+    </div>
+
+    <script src="sidepanel.js"></script>
+  </body>
+</html>

@@ -22,7 +22,7 @@ services:
       - key: CORS_ORIGINS
         value: http://localhost:5173,http://127.0.0.1:5173
       - key: CORS_ORIGIN_REGEX
-        value: ^https?://(localhost|127\.0\.0\.1)(:\d+)?$|^https://[a-zA-Z0-9-]+\.onrender\.com$
+        value: ^https?://(localhost|127\.0\.0\.1)(:\d+)?$|^https://[a-zA-Z0-9-]+\.onrender\.com$|^chrome-extension://[a-z0-9-]+$
       - key: HF_LLM_MODEL
         value: Qwen/Qwen2.5-3B-Instruct
       - key: HF_GEOSPATIAL_MODEL

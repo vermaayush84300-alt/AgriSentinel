@@ -41,7 +41,8 @@ class Settings(BaseSettings):
     ]
     CORS_ORIGIN_REGEX: str = (
         r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$|"
-        r"^https://[a-zA-Z0-9-]+\.onrender\.com$"
+        r"^https://[a-zA-Z0-9-]+\.onrender\.com$|"
+        r"^chrome-extension://[a-z0-9-]+$"
     )
 
     # Earth Engine / Satellite Config
