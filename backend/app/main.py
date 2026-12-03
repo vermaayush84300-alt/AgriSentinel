@@ -1,3 +1,4 @@
+import os
 import logging
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
@@ -749,20 +750,21 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-ALLOWED_ORIGINS = [
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-    "http://localhost:8000",
-    "http://127.0.0.1:8000",
-]
+ALLOWED_ORIGINS = list(settings.CORS_ORIGINS)
+if settings.FRONTEND_URL:
+    frontend_origin = settings.FRONTEND_URL.strip().rstrip("/")
+    if frontend_origin and frontend_origin not in ALLOWED_ORIGINS:
+        ALLOWED_ORIGINS.append(frontend_origin)
+
+allow_all_origins = "*" in ALLOWED_ORIGINS
+if allow_all_origins:
+    ALLOWED_ORIGINS = [o for o in ALLOWED_ORIGINS if o != "*"]
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=ALLOWED_ORIGINS,
-    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
-    allow_credentials=True,
+    allow_origins=["*"] if allow_all_origins else ALLOWED_ORIGINS,
+    allow_origin_regex=None if allow_all_origins else (settings.CORS_ORIGIN_REGEX or None),
+    allow_credentials=not allow_all_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -795,4 +797,6 @@ def root():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("app.main:app", host="0.0.0.0", port=8000, reload=True)
+    port = int(os.environ.get("PORT", settings.PORT))
+    is_dev = settings.ENVIRONMENT.lower() == "development" and os.environ.get("RENDER") is None
+    uvicorn.run("app.main:app", host=settings.HOST, port=port, reload=is_dev)

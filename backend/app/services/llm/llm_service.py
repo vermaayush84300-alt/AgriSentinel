@@ -53,7 +53,12 @@ GUIDELINES:
         conversation_history = conversation_history or []
 
         # 1. Check for Google Gemini API Key
-        gemini_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+        gemini_key = (
+            settings.GEMINI_API_KEY
+            or settings.GOOGLE_API_KEY
+            or os.environ.get("GEMINI_API_KEY")
+            or os.environ.get("GOOGLE_API_KEY")
+        )
         if gemini_key:
             try:
                 system_instr = (
@@ -92,7 +97,7 @@ GUIDELINES:
                 logger.warning(f"Gemini API call failed: {e}. Falling back.")
 
         # 2. Check for OpenAI API Key
-        openai_key = os.environ.get("OPENAI_API_KEY")
+        openai_key = settings.OPENAI_API_KEY or os.environ.get("OPENAI_API_KEY")
         if openai_key:
             try:
                 system_msg = (
@@ -130,7 +135,7 @@ GUIDELINES:
                 logger.warning(f"OpenAI API call failed: {e}. Falling back.")
 
         # 3. Check for Hugging Face API Key
-        hf_token = settings.HUGGINGFACE_API_KEY or os.environ.get("HF_TOKEN")
+        hf_token = settings.HUGGINGFACE_API_KEY or settings.HF_TOKEN or os.environ.get("HF_TOKEN")
         if hf_token:
             try:
                 headers = {"Authorization": f"Bearer {hf_token}"}

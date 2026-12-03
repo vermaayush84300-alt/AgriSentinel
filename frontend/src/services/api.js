@@ -1,12 +1,16 @@
 import axios from 'axios';
 
-// Detect configured API Base URL from Vite environment or default to local FastAPI
-const rawBase = import.meta.env.VITE_API_BASE_URL || '';
-const API_BASE = rawBase.replace(/\/+$/, '');
+// Detect configured API Base URL from Vite environment or default to local/proxied FastAPI
+const rawBase = (import.meta.env.VITE_API_BASE_URL || '').trim();
+const baseWithScheme =
+  rawBase && !/^https?:\/\//i.test(rawBase) && !rawBase.startsWith('/')
+    ? `https://${rawBase}`
+    : rawBase;
+const API_BASE = baseWithScheme.replace(/\/+$/, '').replace(/\/api$/i, '');
 
 const api = axios.create({
   baseURL: API_BASE ? `${API_BASE}/api` : '/api',
-  timeout: 10000,
+  timeout: 15000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -993,13 +997,13 @@ export const DEMO_REGIONS = [
 export const getHealth = async () => {
   try {
     if (API_BASE) {
-      const res = await axios.get(`${API_BASE}/health`, { timeout: 4000 });
+      const res = await axios.get(`${API_BASE}/health`, { timeout: 10000 });
       return res;
     }
-    const res = await api.get('/health', { timeout: 4000 });
+    const res = await api.get('/health', { timeout: 10000 });
     return res;
   } catch (err) {
-    return api.get('/health', { timeout: 4000 });
+    return api.get('/health', { timeout: 10000 });
   }
 };
 
