@@ -175,7 +175,7 @@ export default function ForestMonitoringPage({
             </span>
           </div>
 
-          <div className="flex-1 relative">
+          <div className="flex-1 min-h-0 relative">
             <MapComponent
               center={[activeForest.latitude, activeForest.longitude]}
               zoom={11}

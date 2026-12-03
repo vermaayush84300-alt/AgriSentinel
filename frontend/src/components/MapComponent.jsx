@@ -66,13 +66,10 @@ function generateContinuousVegetationRaster(layer = 'NDVI') {
     drawSpot(92.5, 26.0, 130, 'rgba(2, 132, 199, 0.85)', 'rgba(13, 148, 136, 0)');
     drawSpot(80.0, 26.5, 130, 'rgba(13, 148, 136, 0.75)', 'rgba(234, 88, 12, 0)');
   } else {
-    // Default: Authenticated Sentinel-2 NDVI Continuous Heatmap (Exact match to uploaded image)
-    
-    // 1. Base ambient fertile plains tint
-    ctx.fillStyle = 'rgba(234, 179, 8, 0.28)'; // warm golden agricultural backdrop
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    // Default: Authenticated Sentinel-2 NDVI Continuous Heatmap
+    // Keep surrounding oceans transparent so Esri satellite ocean relief stays crisp
 
-    // 2. Western Ghats ridge (Lush Dark Emerald Green: Kerala, Coastal Karnataka, Konkan)
+    // 1. Western Ghats ridge (Lush Dark Emerald Green: Kerala, Coastal Karnataka, Konkan)
     drawSpot(76.0, 10.5, 75, 'rgba(20, 83, 45, 0.90)', 'rgba(21, 128, 61, 0)');
     drawSpot(75.0, 13.5, 75, 'rgba(20, 83, 45, 0.88)', 'rgba(21, 128, 61, 0)');
     drawSpot(73.5, 16.5, 75, 'rgba(21, 128, 61, 0.85)', 'rgba(34, 197, 94, 0)');
@@ -115,8 +112,8 @@ function generateContinuousVegetationRaster(layer = 'NDVI') {
 }
 
 export default function MapComponent({
-  center = [22.8, 79.5], // Centered on India overview
-  zoom = 4.8,
+  center = [22.5, 79.5], // Centered on India overview
+  zoom = 4.4,
   regions = [],
   selectedRegion = null,
   onSelectRegion = () => {},
@@ -131,12 +128,15 @@ export default function MapComponent({
 
   // Initialize Map
   useEffect(() => {
-    if (!mapContainerRef.current) return;
+    const container = mapContainerRef.current;
+    if (!container) return;
 
     if (!mapInstanceRef.current) {
-      const map = L.map(mapContainerRef.current, {
+      const map = L.map(container, {
         center: center,
         zoom: zoom,
+        zoomSnap: 0.2,
+        zoomDelta: 0.5,
         minZoom: 2,
         maxZoom: 18,
         dragging: true,
@@ -156,6 +156,8 @@ export default function MapComponent({
         'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
         {
           maxZoom: 18,
+          keepBuffer: 4,
+          updateWhenIdle: false,
           attribution: 'Esri, Maxar, Earthstar'
         }
       );
@@ -164,18 +166,34 @@ export default function MapComponent({
       mapInstanceRef.current = map;
       markersLayerRef.current = L.layerGroup().addTo(map);
 
-      // Force Leaflet to recalculate container dimensions for smooth dragging everywhere
-      setTimeout(() => {
-        map.invalidateSize();
-      }, 250);
-
-      const handleResize = () => {
-        map.invalidateSize();
+      // Keep Leaflet viewport synchronized with container dimensions so full map tiles always render
+      const syncSize = () => {
+        if (mapInstanceRef.current) {
+          mapInstanceRef.current.invalidateSize({ animate: false });
+        }
       };
-      window.addEventListener('resize', handleResize);
+
+      const t1 = setTimeout(syncSize, 100);
+      const t2 = setTimeout(syncSize, 350);
+      const t3 = setTimeout(syncSize, 900);
+
+      let resizeObserver = null;
+      if (typeof ResizeObserver !== 'undefined') {
+        resizeObserver = new ResizeObserver(() => syncSize());
+        resizeObserver.observe(container);
+      }
+      window.addEventListener('resize', syncSize);
 
       return () => {
-        window.removeEventListener('resize', handleResize);
+        clearTimeout(t1);
+        clearTimeout(t2);
+        clearTimeout(t3);
+        if (resizeObserver) resizeObserver.disconnect();
+        window.removeEventListener('resize', syncSize);
+        if (mapInstanceRef.current) {
+          mapInstanceRef.current.remove();
+          mapInstanceRef.current = null;
+        }
       };
     }
   }, []);
@@ -185,7 +203,7 @@ export default function MapComponent({
   const handleZoomOut = () => mapInstanceRef.current?.zoomOut();
   const handleRecenter = () => {
     if (mapInstanceRef.current) {
-      mapInstanceRef.current.flyTo([22.8, 79.5], 4.8, { duration: 1.0 });
+      mapInstanceRef.current.flyTo([22.5, 79.5], 4.4, { duration: 1.0 });
     }
   };
 
@@ -387,11 +405,12 @@ export default function MapComponent({
   }, [regions, selectedRegion, activeLayer]);
 
   return (
-    <div className={`relative w-full h-full overflow-hidden ${className}`}>
+    <div className={`relative w-full overflow-hidden ${className}`}>
       {/* Map Viewport with free drag and pan */}
       <div 
         ref={mapContainerRef} 
-        className="w-full h-full z-0 cursor-grab active:cursor-grabbing" 
+        className="w-full h-full z-0 cursor-grab active:cursor-grabbing"
+        style={{ width: '100%', height: '100%' }}
       />
 
       {/* Floating Bottom-Left GIS Controls */}

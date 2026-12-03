@@ -1,8 +1,9 @@
 services:
-  # 1. FastAPI Backend Service
+  # 1. FastAPI Backend Web Service
   - type: web
     name: agrisentinel-api
     runtime: python
+    plan: free
     rootDir: backend
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
@@ -16,6 +17,8 @@ services:
         value: AgriSentinel
       - key: API_V1_STR
         value: /api
+      - key: HOST
+        value: 0.0.0.0
       - key: CORS_ORIGINS
         value: http://localhost:5173,http://127.0.0.1:5173
       - key: CORS_ORIGIN_REGEX
@@ -24,12 +27,6 @@ services:
         value: Qwen/Qwen2.5-3B-Instruct
       - key: HF_GEOSPATIAL_MODEL
         value: ibm-nasa-geospatial/Prithvi-100M
-      - key: GEMINI_API_KEY
-        sync: false
-      - key: OPENAI_API_KEY
-        sync: false
-      - key: HUGGINGFACE_API_KEY
-        sync: false
 
   # 2. React / Vite Frontend Static Site
   - type: web
@@ -43,7 +40,7 @@ services:
         fromService:
           type: web
           name: agrisentinel-api
-          property: host
+          property: url
     routes:
       - type: rewrite
         source: /*

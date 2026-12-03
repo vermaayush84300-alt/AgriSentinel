@@ -370,10 +370,10 @@ export default function DashboardPage({
           </div>
 
           {/* Interactive Satellite Map Viewport */}
-          <div className="flex-1 rounded-lg overflow-hidden relative border border-[#d6ddd2]">
+          <div className="flex-1 min-h-0 rounded-lg overflow-hidden relative border border-[#d6ddd2]">
             <MapComponent
-              center={[22.8, 79.5]}
-              zoom={4.8}
+              center={[22.5, 79.5]}
+              zoom={4.4}
               regions={regions}
               selectedRegion={currentRegion}
               onSelectRegion={onSelectRegion}
