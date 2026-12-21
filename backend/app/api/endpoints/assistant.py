@@ -127,15 +127,18 @@ async def chat_with_assistant(req: AssistantChatRequest, db: Session = Depends(g
             history.append({"role": sm.role, "content": sm.content})
 
     # 6. Generate evidence-grounded response
+    prompt = req.query
+    if req.reference and req.reference.strip():
+        prompt += "\n\nUser-provided reference (unverified context):\n" + req.reference.strip()
     result = await llm_service.generate_response(
-        query=req.query,
+        query=prompt,
         evidence_package=evidence,
         conversation_history=history
     )
 
     # 7. Persist messages in database
     try:
-        user_msg = ChatMessage(session_id=req.session_id, role="user", content=req.query)
+        user_msg = ChatMessage(session_id=req.session_id, role="user", content=prompt)
         bot_msg = ChatMessage(
             session_id=req.session_id,
             role="assistant",

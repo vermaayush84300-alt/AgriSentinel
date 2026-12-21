@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { 
   Bot, 
   Send, 
@@ -9,14 +9,16 @@ import {
   User, 
   CheckCircle2,
   HelpCircle,
-  ChevronRight
+  ChevronRight, MessageSquarePlus, Paperclip
 } from 'lucide-react';
 import { chatAssistant } from '../services/api';
+import AssistantMessage from '../components/AssistantMessage';
 
 export default function AssistantPage({
   regions = [],
   selectedRegion,
-  onSelectRegion
+  onSelectRegion,
+  compact = false
 }) {
   const currentRegion = selectedRegion || regions[0] || {
     id: 1,
@@ -38,6 +40,23 @@ export default function AssistantPage({
   const [inputQuery, setInputQuery] = useState('');
   const [loading, setLoading] = useState(false);
   const [activeEvidence, setActiveEvidence] = useState(null);
+  const makeSessionId = () => globalThis.crypto?.randomUUID?.() || `chat-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const sessionId = useRef(makeSessionId());
+  const messageEnd = useRef(null);
+  const [referenceOpen, setReferenceOpen] = useState(false);
+  const [reference, setReference] = useState('');
+  useEffect(() => {
+    messageEnd.current?.scrollIntoView({ block: 'nearest' });
+  }, [messages, loading]);
+
+  const startNewChat = () => {
+    sessionId.current = makeSessionId();
+    setMessages([{ role: 'assistant', content: `New chat started for **${currentRegion.name}**. What would you like to explore?`, evidence_package: null }]);
+    setInputQuery('');
+    setReference('');
+    setReferenceOpen(false);
+    setActiveEvidence(null);
+  };
 
   const handleSend = async (queryText = null) => {
     const text = queryText || inputQuery;
@@ -50,10 +69,13 @@ export default function AssistantPage({
 
     try {
       const res = await chatAssistant({
-        session_id: 'active-session',
+        session_id: sessionId.current,
         region_id: currentRegion.id,
-        query: text
+        query: text,
+        reference: reference.trim() || null
       });
+      setReference('');
+      setReferenceOpen(false);
 
       const botMessage = {
         role: 'assistant',
@@ -62,7 +84,7 @@ export default function AssistantPage({
         disclaimer: res.data.disclaimer
       };
       setMessages((prev) => [...prev, botMessage]);
-      if (res.data.evidence_package) {
+      if (res.data.evidence_package && !compact) {
         setActiveEvidence(res.data.evidence_package);
       }
     } catch (err) {
@@ -88,26 +110,30 @@ export default function AssistantPage({
   ];
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 h-[calc(100vh-120px)] min-h-[560px]">
+    <div className={compact ? 'relative flex h-full min-h-0 min-w-0 flex-col' : 'grid grid-cols-1 lg:grid-cols-3 gap-5 h-[calc(100vh-120px)] min-h-[560px]'}>
       {/* Chat Column (2 cols) */}
-      <div className="lg:col-span-2 bg-white rounded-xl border border-[#dfe4dc] flex flex-col h-full overflow-hidden">
+      <div className={`${compact ? 'flex-1 min-h-0' : 'lg:col-span-2 h-full'} bg-white rounded-xl border border-[#d9e1dc] flex flex-col overflow-hidden`}>
         {/* Chat Header */}
-        <div className="p-4 border-b border-[#eef1ec] flex flex-wrap items-center justify-between gap-2 bg-[#fafaf7]">
-          <div className="flex items-center space-x-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#14532d] flex items-center justify-center text-white">
+        <div className={compact ? 'shrink-0 space-y-2 border-b border-slate-200 bg-slate-50 p-3' : 'p-4 border-b border-[#eef1ec] flex flex-wrap items-center justify-between gap-2 bg-[#fafaf7]'}>
+          {!compact && <div className="flex items-center space-x-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[#105344] flex items-center justify-center text-white">
               <Bot className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-semibold text-[#18221c] text-sm flex items-center gap-2">
+              <h3 className="font-semibold text-[#172d26] text-sm flex items-center gap-2">
                 <span>Agronomist Assistant</span>
-                <span className="text-xs font-medium bg-[#eef5f0] text-[#14532d] border border-[#c6dccd] px-2 py-0.5 rounded">
+                <span className="text-xs font-medium bg-[#e8f3ef] text-[#105344] border border-[#bfd9d2] px-2 py-0.5 rounded">
                   Evidence-Bound
                 </span>
               </h3>
-              <p className="text-[13px] text-[#526056]">Active farm context: {currentRegion.name}</p>
+              <p className="text-[13px] text-[#546e65]">Active farm context: {currentRegion.name}</p>
             </div>
-          </div>
+          </div>}
 
+          <button type="button" onClick={startNewChat} disabled={loading}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-white px-3 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-50 disabled:opacity-50">
+            <MessageSquarePlus size={15}/> New chat
+          </button>
           {/* Region Switcher */}
           <select
             value={currentRegion.id}
@@ -115,7 +141,7 @@ export default function AssistantPage({
               const r = regions.find((x) => x.id === parseInt(e.target.value));
               if (r) onSelectRegion(r);
             }}
-            className="text-xs bg-white border border-[#d6ddd2] rounded-lg px-2.5 py-1.5 text-[#18221c] focus:border-[#14532d] focus:outline-none"
+            className={`${compact ? 'w-full min-w-0' : ''} text-xs bg-white border border-[#d0dcd6] rounded-lg px-2.5 py-1.5 text-[#172d26] focus:border-[#105344] focus:outline-none`}
           >
             {regions.map((r) => (
               <option key={r.id} value={r.id}>
@@ -126,7 +152,7 @@ export default function AssistantPage({
         </div>
 
         {/* Messages Scroll Area */}
-        <div className="flex-1 p-4 overflow-y-auto space-y-4 text-xs">
+        <div className="min-h-0 flex-1 overflow-y-auto p-3 space-y-4 text-xs">
           {messages.map((msg, i) => (
             <div
               key={i}
@@ -147,10 +173,10 @@ export default function AssistantPage({
                     : 'bg-slate-50 border border-slate-200 text-slate-800 rounded-tl-xs space-y-2'
                 }`}
               >
-                <div className="whitespace-pre-wrap">{msg.content}</div>
+                {msg.role === 'assistant' ? <AssistantMessage content={msg.content} /> : <div className="whitespace-pre-wrap">{msg.content}</div>}
 
                 {msg.evidence_package && (
-                  <div className="pt-2 border-t border-slate-200 text-xs text-slate-500 flex items-center justify-between">
+                  <div className="pt-2 border-t border-slate-200 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2">
                     <span className="flex items-center gap-1 text-emerald-700 font-semibold">
                       <ShieldCheck className="w-3 h-3" /> Grounded in database evidence
                     </span>
@@ -158,7 +184,7 @@ export default function AssistantPage({
                       onClick={() => setActiveEvidence(msg.evidence_package)}
                       className="text-emerald-700 hover:underline font-semibold cursor-pointer"
                     >
-                      Inspect Evidence Package
+                      View references
                     </button>
                   </div>
                 )}
@@ -178,15 +204,16 @@ export default function AssistantPage({
               <span>Synthesizing structured evidence package...</span>
             </div>
           )}
+          <div ref={messageEnd} />
         </div>
 
         {/* Quick Suggestion Pills */}
-        <div className="p-2 border-t border-slate-100 bg-slate-50/70 flex overflow-x-auto gap-2">
+        <div className={compact ? 'max-h-24 shrink-0 overflow-y-auto border-t border-slate-100 bg-slate-50/70 p-2 flex flex-wrap gap-1.5' : 'p-2 border-t border-slate-100 bg-slate-50/70 flex overflow-x-auto gap-2'}>
           {quickQuestions.map((q, i) => (
             <button
               key={i}
               onClick={() => handleSend(q)}
-              className="text-[13px] bg-white border border-slate-200 hover:border-emerald-400 text-slate-700 px-3 py-1.5 rounded-full whitespace-nowrap transition cursor-pointer shadow-2xs shrink-0"
+              className={`${compact ? 'text-xs' : 'text-[13px] whitespace-nowrap shrink-0'} bg-white border border-slate-200 hover:border-emerald-400 text-slate-700 px-3 py-1.5 rounded-full transition cursor-pointer shadow-2xs`}
             >
               {q}
             </button>
@@ -194,7 +221,15 @@ export default function AssistantPage({
         </div>
 
         {/* Input Bar */}
-        <div className="p-3 border-t border-slate-200 bg-white">
+        <div className="shrink-0 p-3 border-t border-slate-200 bg-white">
+          {referenceOpen && <div className="mb-2 space-y-1">
+            <label htmlFor={compact ? 'chat-reference-compact' : 'chat-reference'} className="text-xs font-semibold text-teal-800">Reference for next question</label>
+            <textarea id={compact ? 'chat-reference-compact' : 'chat-reference'} value={reference}
+              onChange={e => setReference(e.target.value)} maxLength={6000} rows={3}
+              placeholder="Paste a source excerpt or notes (optional)"
+              className="w-full resize-y rounded-lg border border-teal-200 bg-slate-50 p-2 text-xs" />
+            <p className="text-xs text-slate-500">Shared as unverified context with the next question.</p>
+          </div>}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -202,12 +237,17 @@ export default function AssistantPage({
             }}
             className="flex items-center space-x-2"
           >
+            <button type="button" onClick={() => setReferenceOpen(!referenceOpen)}
+              aria-expanded={referenceOpen} title="Add reference"
+              className="shrink-0 rounded-lg border border-teal-200 p-2 text-teal-800 hover:bg-teal-50">
+              <span className="flex items-center gap-1"><Paperclip size={16}/><span className="text-xs">Reference</span></span>
+            </button>
             <input
               type="text"
               value={inputQuery}
               onChange={(e) => setInputQuery(e.target.value)}
               placeholder="Ask about NDVI, NDMI, soil moisture, or explain stress in this region..."
-              className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+              className="min-w-0 flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-emerald-500"
             />
             <button
               type="submit"
@@ -221,7 +261,8 @@ export default function AssistantPage({
       </div>
 
       {/* Structured Evidence Package Inspector (1 col) */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-2xs p-5 flex flex-col justify-between h-full overflow-y-auto">
+      <div className={compact ? (activeEvidence ? 'absolute inset-0 z-10 overflow-y-auto rounded-xl border border-slate-200 bg-white p-4 shadow-lg' : 'hidden') : 'bg-white rounded-xl border border-slate-200 shadow-2xs p-5 flex flex-col justify-between h-full overflow-y-auto'}>
+        {compact && <button type="button" onClick={() => setActiveEvidence(null)} className="mb-3 rounded-lg bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-700">Back to chat</button>}
         <div className="space-y-4">
           <div className="border-b border-slate-100 pb-3 flex items-center justify-between">
             <div>

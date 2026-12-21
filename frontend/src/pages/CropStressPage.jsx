@@ -168,15 +168,15 @@ export default function CropStressPage({
     );
 
   return (
-    <div className="space-y-5 text-[#18221c]">
+    <div className="space-y-5 text-[#172d26]">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-bold text-[#18221c] flex items-center gap-2 tracking-tight">
-            <AlertTriangle className="w-5 h-5 text-[#14532d]" />
+          <h2 className="text-lg font-bold text-[#172d26] flex items-center gap-2 tracking-tight">
+            <AlertTriangle className="w-5 h-5 text-[#105344]" />
             <span>Potential Crop Stress Detection</span>
           </h2>
-          <p className="text-xs text-[#526056] mt-0.5">
+          <p className="text-xs text-[#546e65] mt-0.5">
             Random Forest classification integrating multispectral reflectance with hydroclimatic deficit indicators.
           </p>
         </div>
@@ -188,7 +188,7 @@ export default function CropStressPage({
               const r = regionOptions.find((x) => x.id === parseInt(e.target.value));
               if (r) onSelectRegion(r);
             }}
-            className="text-xs bg-white border border-[#d6ddd2] rounded-lg px-3 py-1.5 font-medium text-[#18221c] focus:border-[#14532d] focus:outline-none"
+            className="text-xs bg-white border border-[#d0dcd6] rounded-lg px-3 py-1.5 font-medium text-[#172d26] focus:border-[#105344] focus:outline-none"
           >
             {regionOptions.map((r) => (
               <option key={r.id} value={r.id}>
@@ -200,7 +200,7 @@ export default function CropStressPage({
           <button
             onClick={runAnalysis}
             disabled={loading}
-            className="flex items-center space-x-1.5 px-3.5 py-1.5 bg-[#14532d] hover:bg-[#166534] text-white rounded-lg text-xs font-semibold transition cursor-pointer disabled:opacity-50"
+            className="flex items-center space-x-1.5 px-3.5 py-1.5 bg-[#105344] hover:bg-[#16725d] text-white rounded-lg text-xs font-semibold transition cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>{loading ? 'Running...' : 'Run Inference'}</span>

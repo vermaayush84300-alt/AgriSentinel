@@ -81,12 +81,12 @@ export default function Navbar({
   ];
 
   return (
-    <header className="bg-[#fdfdfc] border-b border-[#dfe4dc] h-14 px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-40 select-none">
+    <header className="workspace-navbar bg-[#f8faf9] border-b border-[#d3dfe3] h-14 px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-40 select-none">
       <div className="flex items-center gap-3 flex-1 min-w-0">
         {/* Mobile Menu Trigger */}
         <button
           onClick={onOpenMobileMenu}
-          className="lg:hidden p-2 rounded-lg border border-[#dfe4dc] bg-white text-[#18221c] hover:bg-[#f2f4ef] cursor-pointer"
+          className="lg:hidden p-2 rounded-lg border border-[#d3dfe3] bg-white text-[#172d26] hover:bg-[#f2f4ef] cursor-pointer"
           aria-label="Open navigation menu"
         >
           <Menu className="w-4 h-4" />
@@ -105,12 +105,12 @@ export default function Navbar({
               }}
               onFocus={() => setIsDropdownOpen(true)}
               placeholder="Search Indian state, district, or crop belt..."
-              className="w-full bg-[#f5f6f2] text-sm text-[#18221c] pl-9 pr-8 py-2 rounded-lg border border-[#d6ddd2] focus:border-[#14532d] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#14532d]/15 placeholder:text-[#7c8a80] transition"
+              className="w-full bg-[#f1f6f3] text-sm text-[#172d26] pl-9 pr-8 py-2 rounded-lg border border-[#d0dcd6] focus:border-[#105344] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#105344]/15 placeholder:text-[#7c8a80] transition"
             />
             {searchQuery && (
               <button
                 onClick={clearSearch}
-                className="absolute right-2.5 text-[#6d7c71] hover:text-[#18221c] cursor-pointer"
+                className="absolute right-2.5 text-[#6d7c71] hover:text-[#172d26] cursor-pointer"
                 aria-label="Clear location search"
               >
                 <X className="w-3.5 h-3.5" />
@@ -119,7 +119,7 @@ export default function Navbar({
           </div>
 
           {isDropdownOpen && (
-            <div className="absolute top-11 left-0 right-0 bg-white border border-[#d6ddd2] rounded-lg shadow-lg z-50 overflow-hidden max-h-80 overflow-y-auto divide-y divide-[#eef1ec]">
+            <div className="absolute top-11 left-0 right-0 bg-white border border-[#d0dcd6] rounded-lg shadow-lg z-50 overflow-hidden max-h-80 overflow-y-auto divide-y divide-[#eef1ec]">
               {matchingStates.length > 0 && (
                 <div className="p-2.5 bg-[#fafaf7]">
                   <div className="text-xs font-semibold text-[#6d7c71] uppercase tracking-wider px-1 mb-1.5">
@@ -132,7 +132,7 @@ export default function Navbar({
                         onClick={() => handleSelectStateDirect(state)}
                         className={`text-left px-2.5 py-1.5 rounded-md text-xs transition truncate cursor-pointer ${
                           selectedState === state
-                            ? 'bg-[#e6f0ea] text-[#14532d] font-semibold'
+                            ? 'bg-[#e6f0ea] text-[#105344] font-semibold'
                             : 'text-[#2c3a31] hover:bg-[#eef2ec]'
                         }`}
                       >
@@ -153,12 +153,12 @@ export default function Navbar({
                       <button
                         key={region.id}
                         onClick={() => handleSelectRegion(region)}
-                        className="w-full flex items-center justify-between px-2.5 py-2 rounded-md hover:bg-[#f5f6f2] cursor-pointer transition text-xs text-left group"
+                        className="w-full flex items-center justify-between px-2.5 py-2 rounded-md hover:bg-[#f1f6f3] cursor-pointer transition text-xs text-left group"
                       >
                         <div className="flex items-center space-x-2.5 truncate">
-                          <MapPin className="w-3.5 h-3.5 text-[#15803d] shrink-0" />
+                          <MapPin className="w-3.5 h-3.5 text-[#187763] shrink-0" />
                           <div className="truncate">
-                            <span className="font-medium text-[#18221c] group-hover:text-[#14532d]">
+                            <span className="font-medium text-[#172d26] group-hover:text-[#105344]">
                               {region.name}
                             </span>
                             <div className="text-[13px] text-[#6d7c71]">
@@ -166,7 +166,7 @@ export default function Navbar({
                             </div>
                           </div>
                         </div>
-                        <span className="text-[13px] font-mono font-semibold text-[#526056] ml-2 shrink-0 tabular-nums">
+                        <span className="text-[13px] font-mono font-semibold text-[#546e65] ml-2 shrink-0 tabular-nums">
                           NDVI {(region.ndvi_mean ?? region.ndvi ?? 0.6).toFixed(2)}
                         </span>
                       </button>
@@ -189,15 +189,15 @@ export default function Navbar({
         <div className="relative hidden sm:block">
           <button
             onClick={() => setDateMenuOpen(!dateMenuOpen)}
-            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#f5f6f2] hover:bg-[#ecefe8] border border-[#d6ddd2] text-xs font-medium text-[#2c3a31] transition cursor-pointer"
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#f1f6f3] hover:bg-[#ecefe8] border border-[#d0dcd6] text-xs font-medium text-[#2c3a31] transition cursor-pointer"
           >
-            <Calendar className="w-3.5 h-3.5 text-[#526056]" />
+            <Calendar className="w-3.5 h-3.5 text-[#546e65]" />
             <span>{dateRange}</span>
             <ChevronDown className="w-3 h-3 text-[#6d7c71]" />
           </button>
 
           {dateMenuOpen && (
-            <div className="absolute right-0 top-10 w-52 bg-white border border-[#d6ddd2] rounded-lg shadow-lg z-50 py-1 text-xs">
+            <div className="absolute right-0 top-10 w-52 bg-white border border-[#d0dcd6] rounded-lg shadow-lg z-50 py-1 text-xs">
               {dateOptions.map((opt) => (
                 <button
                   key={opt}
@@ -205,8 +205,8 @@ export default function Navbar({
                     setDateRange(opt);
                     setDateMenuOpen(false);
                   }}
-                  className={`w-full text-left px-3 py-2 hover:bg-[#f5f6f2] transition cursor-pointer ${
-                    dateRange === opt ? 'font-semibold text-[#14532d] bg-[#eef5f0]' : 'text-[#2c3a31]'
+                  className={`w-full text-left px-3 py-2 hover:bg-[#f1f6f3] transition cursor-pointer ${
+                    dateRange === opt ? 'font-semibold text-[#105344] bg-[#e8f3ef]' : 'text-[#2c3a31]'
                   }`}
                 >
                   {opt}
@@ -219,7 +219,7 @@ export default function Navbar({
         {/* Stress Warnings Button */}
         <button
           onClick={() => setActiveTab('alerts')}
-          className="relative p-2 rounded-lg bg-[#f5f6f2] hover:bg-[#ecefe8] border border-[#d6ddd2] text-[#2c3a31] transition cursor-pointer"
+          className="relative p-2 rounded-lg bg-[#f1f6f3] hover:bg-[#ecefe8] border border-[#d0dcd6] text-[#2c3a31] transition cursor-pointer"
           title="View Stress Warnings"
           aria-label="View Stress Warnings"
         >
@@ -232,18 +232,18 @@ export default function Navbar({
         </button>
 
         {/* Satellite Source Indicator */}
-        <div className="hidden md:flex items-center space-x-1.5 px-2.5 py-1.5 bg-[#eef5f0] rounded-lg border border-[#c6dccd] text-[13px] font-medium text-[#14532d]">
-          <CheckCircle2 className="w-3.5 h-3.5 text-[#15803d]" />
+        <div className="hidden md:flex items-center space-x-1.5 px-2.5 py-1.5 bg-[#e8f3ef] rounded-lg border border-[#bfd9d2] text-[13px] font-medium text-[#105344]">
+          <CheckCircle2 className="w-3.5 h-3.5 text-[#187763]" />
           <span>Sentinel-2 L2A</span>
         </div>
 
         {/* Backend Connectivity Status */}
         {backendOnline ? (
           <div 
-            className="flex items-center space-x-1.5 px-2.5 py-1.5 bg-white rounded-lg border border-[#d6ddd2] text-[13px] font-medium text-[#2c3a31]"
+            className="flex items-center space-x-1.5 px-2.5 py-1.5 bg-white rounded-lg border border-[#d0dcd6] text-[13px] font-medium text-[#2c3a31]"
             title="FastAPI Backend Connected"
           >
-            <span className="w-2 h-2 rounded-full bg-[#15803d]" />
+            <span className="w-2 h-2 rounded-full bg-[#187763]" />
             <span className="hidden sm:inline">API Connected</span>
             <span className="sm:hidden">Live</span>
           </div>

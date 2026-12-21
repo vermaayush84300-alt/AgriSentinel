@@ -161,6 +161,10 @@ export default function DroughtMonitorPage({
         </div>
       </div>
 
+      <button onClick={() => setActiveTab('village-drought')} className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-100">
+        Explore trained village drought map
+      </button>
+
       {/* Main Drought Status Banner */}
       <div className={`p-6 rounded-2xl border ${catStyle.color} flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-2xs`}>
         <div className="space-y-2">

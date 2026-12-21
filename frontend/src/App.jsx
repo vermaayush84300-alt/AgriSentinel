@@ -2,7 +2,6 @@ import React, { useState, useEffect, Component } from 'react';
 import Sidebar from './components/Sidebar';
 import Navbar from './components/Navbar';
 import FloatingChatbot from './components/FloatingChatbot';
-import LandingPage from './pages/LandingPage';
 import DashboardPage from './pages/DashboardPage';
 import SatelliteExplorerPage from './pages/SatelliteExplorerPage';
 import VegetationAnalysisPage from './pages/VegetationAnalysisPage';
@@ -14,10 +13,19 @@ import RegionalComparisonPage from './pages/RegionalComparisonPage';
 import AnalysisHistoryPage from './pages/AnalysisHistoryPage';
 import AlertsPage from './pages/AlertsPage';
 import ReportsPage from './pages/ReportsPage';
-import ModelPerformancePage from './pages/ModelPerformancePage';
+import ClimateForecastPage from './pages/ClimateForecastPage';
+import VillageDroughtPage from './pages/VillageDroughtPage';
 import AboutPage from './pages/AboutPage';
 import { getRegions, getHealth, getAlerts, DEMO_REGIONS } from './services/api';
 import { getStateData } from './services/indiaStateData';
+
+const workspaceTitles = {
+  satellite: 'Satellite Explorer', vegetation: 'Vegetation Analysis', forest: 'Forest Monitoring',
+  stress: 'Crop Stress Detection', drought: 'Drought Assessment', climate: 'Climate Forecast',
+  'village-drought': 'Village Drought Map', compare: 'Regional Comparison', history: 'Analysis History',
+  alerts: 'Stress Warnings', reports: 'Reports & Exports', about: 'Methodology & Setup',
+  assistant: 'Agronomist Assistant'
+};
 
 class TabErrorBoundary extends Component {
   constructor(props) {
@@ -61,7 +69,7 @@ class TabErrorBoundary extends Component {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('landing');
+  const [activeTab, setActiveTab] = useState('dashboard');
   const [allRegions, setAllRegions] = useState(DEMO_REGIONS);
   const [filteredRegions, setFilteredRegions] = useState(DEMO_REGIONS);
   const [selectedRegion, setSelectedRegion] = useState(DEMO_REGIONS[0]);
@@ -70,6 +78,10 @@ export default function App() {
   const [isCheckingConnection, setIsCheckingConnection] = useState(false);
   const [unreadAlertsCount, setUnreadAlertsCount] = useState(2);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [activeTab]);
 
   // Load regions, alerts, and health from backend
   const checkConnectionAndLoad = async () => {
@@ -197,27 +209,8 @@ export default function App() {
     }
   };
 
-  // Standalone Full-Page Showcase Landing Page
-  if (activeTab === 'landing') {
-    return (
-      <>
-        <LandingPage 
-          setActiveTab={setActiveTab} 
-          onSelectRegion={handleSelectRegion}
-          regions={allRegions}
-          backendOnline={backendOnline}
-        />
-        <FloatingChatbot
-          selectedRegion={selectedRegion}
-          regions={allRegions}
-          backendOnline={backendOnline}
-        />
-      </>
-    );
-  }
-
   return (
-    <div className="flex min-h-screen bg-[#f5f6f2] font-sans antialiased text-[#18221c]">
+    <div className="flex min-h-screen bg-[#f1f6f3] font-sans antialiased text-[#172d26]">
       
       {/* 1. Forest-Green Left Sidebar (Desktop Fixed + Mobile Drawer) */}
       <Sidebar 
@@ -247,8 +240,13 @@ export default function App() {
         />
 
         {/* Dynamic Page Views */}
-        <main className="flex-1">
-          <TabErrorBoundary onReset={() => setActiveTab('dashboard')}>
+        <main className="workspace-main min-w-0 flex-1" data-workspace={activeTab}>
+          {activeTab !== 'dashboard' && <div className="workspace-banner">
+            <div><div className="workspace-eyebrow">AgriSentinel / Earth observation</div>
+              <div className="workspace-title">{workspaceTitles[activeTab]}</div></div>
+            <div className="workspace-accent-band" aria-hidden="true"><span /><span /><span /><span /><span /></div>
+          </div>}
+          <TabErrorBoundary key={activeTab} onReset={() => setActiveTab('dashboard')}>
           {activeTab === 'dashboard' && (
             <DashboardPage
               regions={filteredRegions.length > 0 ? filteredRegions : allRegions}
@@ -260,7 +258,7 @@ export default function App() {
           )}
 
           {activeTab === 'satellite' && (
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <SatelliteExplorerPage
                 regions={filteredRegions}
                 selectedRegion={selectedRegion}
@@ -271,9 +269,9 @@ export default function App() {
           )}
 
           {activeTab === 'vegetation' && (
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <VegetationAnalysisPage
-                regions={filteredRegions}
+                regions={allRegions}
                 selectedRegion={selectedRegion}
                 onSelectRegion={handleSelectRegion}
                 setActiveTab={setActiveTab}
@@ -282,7 +280,7 @@ export default function App() {
           )}
 
           {activeTab === 'stress' && (
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <CropStressPage
                 regions={filteredRegions}
                 selectedRegion={selectedRegion}
@@ -293,7 +291,7 @@ export default function App() {
           )}
 
           {activeTab === 'drought' && (
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <DroughtMonitorPage
                 regions={filteredRegions}
                 selectedRegion={selectedRegion}
@@ -304,7 +302,7 @@ export default function App() {
           )}
 
           {activeTab === 'forest' && (
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <ForestMonitoringPage
                 regions={allRegions}
                 selectedRegion={selectedRegion}
@@ -315,7 +313,7 @@ export default function App() {
           )}
 
           {activeTab === 'assistant' && (
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <AssistantPage
                 regions={filteredRegions}
                 selectedRegion={selectedRegion}
@@ -325,7 +323,7 @@ export default function App() {
           )}
 
           {activeTab === 'compare' && (
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <RegionalComparisonPage
                 regions={allRegions}
               />
@@ -333,7 +331,7 @@ export default function App() {
           )}
 
           {activeTab === 'history' && (
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <AnalysisHistoryPage
                 onSelectRegion={handleSelectRegion}
                 setActiveTab={setActiveTab}
@@ -342,7 +340,7 @@ export default function App() {
           )}
 
           {activeTab === 'alerts' && (
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <AlertsPage
                 onSelectRegion={handleSelectRegion}
                 setActiveTab={setActiveTab}
@@ -351,7 +349,7 @@ export default function App() {
           )}
 
           {activeTab === 'reports' && (
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <ReportsPage
                 regions={filteredRegions}
                 selectedRegion={selectedRegion}
@@ -360,14 +358,12 @@ export default function App() {
             </div>
           )}
 
-          {activeTab === 'performance' && (
-            <div className="p-6">
-              <ModelPerformancePage />
-            </div>
-          )}
+
+          {activeTab === 'climate' && <div className="p-4 sm:p-6"><ClimateForecastPage /></div>}
+          {activeTab === 'village-drought' && <VillageDroughtPage />}
 
           {activeTab === 'about' && (
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <AboutPage />
             </div>
           )}
@@ -380,6 +376,7 @@ export default function App() {
       <FloatingChatbot
         selectedRegion={selectedRegion}
         regions={allRegions}
+        onSelectRegion={handleSelectRegion}
         backendOnline={backendOnline}
       />
 

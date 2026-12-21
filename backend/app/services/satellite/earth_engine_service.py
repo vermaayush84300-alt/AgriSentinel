@@ -17,11 +17,11 @@ try:
                 settings.GEE_SERVICE_ACCOUNT,
                 settings.GEE_PRIVATE_KEY_PATH
             )
-            ee.Initialize(credentials)
+            ee.Initialize(credentials, **({"project": settings.GEE_PROJECT_ID} if settings.GEE_PROJECT_ID else {}))
             EE_AVAILABLE = True
             logger.info("Google Earth Engine initialized successfully with Service Account.")
         else:
-            ee.Initialize()
+            ee.Initialize(**({"project": settings.GEE_PROJECT_ID} if settings.GEE_PROJECT_ID else {}))
             EE_AVAILABLE = True
             logger.info("Google Earth Engine initialized successfully with default credentials.")
     except Exception as e:

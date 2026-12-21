@@ -5,8 +5,59 @@ from app.database.session import get_db
 from app.models.all_models import Region, SatelliteObservation
 from app.schemas.all_schemas import SatelliteSearchRequest, SatelliteObservationOut
 from app.services.satellite.earth_engine_service import EarthEngineService
+from app.services.satellite.earth_search import search_earth_search
+from app.services.satellite.dynamic_world import get_dynamic_world
+from app.services.satellite.cfs_temperature import get_cfs_temperature
+from app.services.satellite.forest_observations import get_forest_observations
+from fastapi import Query
+from urllib.error import URLError
 
 router = APIRouter()
+
+
+@router.get('/satellite/forest-observations')
+def forest_observations(latitude: float = Query(ge=-90, le=90),
+                        longitude: float = Query(ge=-180, le=180),
+                        start_date: str = Query(...), end_date: str = Query(...),
+                        radius_km: float = Query(default=5, ge=0.1, le=10)):
+    try:
+        return get_forest_observations(latitude, longitude, start_date, end_date, radius_km)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    except Exception:
+        raise HTTPException(status_code=503, detail='Forest observations require a configured and reachable Google Earth Engine project.')
+
+
+@router.get("/satellite/cfs-temperature")
+def cfs_temperature_layer(
+    latitude: float = Query(ge=-90, le=90),
+    longitude: float = Query(ge=-180, le=180),
+    start_date: str = "2018-03-01",
+    end_date: str = "2018-03-14",
+):
+    try:
+        return get_cfs_temperature(latitude, longitude, start_date, end_date)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    except Exception:
+        raise HTTPException(status_code=503, detail="NOAA CFSv2 requires an initialized Google Earth Engine project and a reachable Earth Engine service.")
+
+
+@router.get("/satellite/dynamic-world")
+def dynamic_world_layer(
+    latitude: float = Query(ge=-90, le=90),
+    longitude: float = Query(ge=-180, le=180),
+    start_date: str = "2024-01-01",
+    end_date: str = "2024-12-31",
+    radius_km: float = Query(default=5, ge=0.1, le=10),
+    confidence: float = Query(default=0.6, ge=0, le=1),
+):
+    try:
+        return get_dynamic_world(latitude, longitude, start_date, end_date, radius_km, confidence)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    except Exception:
+        raise HTTPException(status_code=503, detail="Dynamic World requires an initialized Google Earth Engine project and a reachable Earth Engine service.")
 
 @router.get("/satellite/status")
 def get_satellite_status():
@@ -63,17 +114,14 @@ def search_satellite_imagery(req: SatelliteSearchRequest, db: Session = Depends(
             lon = region.longitude
 
     if lat is None or lon is None:
-        lat = 6.71
-        lon = -7.67
-
-    results = EarthEngineService.search_imagery(
-        lat=lat,
-        lon=lon,
-        start_date=req.start_date,
-        end_date=req.end_date,
-        satellite_source=req.satellite_source,
-        max_cloud_percentage=req.max_cloud_percentage
-    )
+        raise HTTPException(status_code=422, detail="Select a region with coordinates.")
+    try:
+        results = search_earth_search(lat, lon, req.start_date, req.end_date,
+                                      req.satellite_source, req.max_cloud_percentage)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    except (URLError, TimeoutError, OSError, KeyError):
+        raise HTTPException(status_code=503, detail="The satellite catalog is temporarily unavailable. Please retry.")
     return {"count": len(results), "imagery": results}
 
 @router.get("/satellite/metadata/{product_id:path}")

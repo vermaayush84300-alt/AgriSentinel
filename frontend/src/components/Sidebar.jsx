@@ -1,179 +1,84 @@
-import React from 'react';
-import { 
-  LayoutDashboard, 
-  Map, 
-  Layers, 
-  AlertTriangle, 
-  Flame, 
-  Bot, 
-  GitCompare, 
-  History, 
-  Bell, 
-  FileText, 
-  BrainCircuit, 
-  Info, 
-  Sprout,
-  TreePine,
-  ArrowLeft,
-  X,
-  Satellite
+import React, { useState } from 'react';
+import {
+  LayoutDashboard, Map, Layers, AlertTriangle, Flame, GitCompare, History,
+  Bell, FileText, Info, Sprout, TreePine, X, Satellite, CloudRain, MapPin, ChevronDown, PanelLeftClose, PanelLeftOpen
 } from 'lucide-react';
 
-export default function Sidebar({
-  activeTab,
-  setActiveTab,
-  unreadAlertsCount = 0,
-  mobileOpen = false,
-  onCloseMobile = () => {}
-}) {
-  const navGroups = [
-    {
-      label: 'Monitoring',
-      items: [
-        { id: 'dashboard', label: 'Overview Dashboard', icon: LayoutDashboard },
-        { id: 'satellite', label: 'Satellite Explorer', icon: Map },
-        { id: 'vegetation', label: 'Vegetation Analysis', icon: Layers },
-        { id: 'forest', label: 'Forest Monitoring', icon: TreePine },
-      ]
-    },
-    {
-      label: 'Diagnostics & AI',
-      items: [
-        { id: 'stress', label: 'Crop Stress Detection', icon: AlertTriangle },
-        { id: 'drought', label: 'Drought Assessment', icon: Flame },
-      ]
-    },
-    {
-      label: 'Records & System',
-      items: [
-        { id: 'compare', label: 'Regional Comparison', icon: GitCompare },
-        { id: 'history', label: 'Analysis History', icon: History },
-        { id: 'alerts', label: 'Stress Warnings', icon: Bell, badge: unreadAlertsCount },
-        { id: 'reports', label: 'Reports & Exports', icon: FileText },
-        { id: 'about', label: 'Methodology & Setup', icon: Info },
-      ]
-    }
+export default function Sidebar({ activeTab, setActiveTab, unreadAlertsCount = 0, mobileOpen = false, onCloseMobile = () => {} }) {
+  const [collapsedGroups, setCollapsedGroups] = useState({});
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const toggleGroup = label => setCollapsedGroups(previous => ({ ...previous, [label]: !previous[label] }));
+  const groups = [
+    { label: 'Monitoring', items: [
+      ['dashboard', 'Overview Dashboard', LayoutDashboard], ['satellite', 'Satellite Explorer', Map],
+      ['vegetation', 'Vegetation Analysis', Layers], ['forest', 'Forest Monitoring', TreePine]
+    ] },
+    { label: 'Diagnostics & AI', items: [
+      ['stress', 'Crop Stress Detection', AlertTriangle], ['drought', 'Drought Assessment', Flame],
+      ['climate', 'Climate Forecast', CloudRain],
+      ['village-drought', 'Village Drought Map', MapPin]
+    ] },
+    { label: 'Records & System', items: [
+      ['compare', 'Regional Comparison', GitCompare], ['history', 'Analysis History', History],
+      ['alerts', 'Stress Warnings', Bell], ['reports', 'Reports & Exports', FileText],
+      ['about', 'Methodology & Setup', Info]
+    ] }
   ];
-
-  const handleSelect = (id) => {
-    setActiveTab(id);
-    onCloseMobile();
-  };
-
-  const sidebarContent = (
-    <aside className="w-64 bg-[#0f2218] text-[#cbd5ce] flex flex-col justify-between shrink-0 border-r border-[#1c3829] h-full min-h-screen select-none">
-      <div>
-        {/* Brand Header */}
-        <div className="px-4 py-4 flex items-center justify-between border-b border-[#1c3829]">
-          <button
-            onClick={() => handleSelect('landing')}
-            className="flex items-center space-x-2.5 text-left group cursor-pointer"
-          >
-            <div className="w-9 h-9 rounded-lg bg-[#166534] border border-emerald-500/30 flex items-center justify-center text-emerald-50 shrink-0 group-hover:bg-[#15803d] transition">
-              <Sprout className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="font-bold text-base tracking-tight text-white leading-tight">
-                Agri<span className="text-emerald-400 font-semibold">Sentinel</span>
-              </div>
-              <p className="text-[13px] text-[#8fa597] font-medium tracking-wide uppercase mt-0.5">
-                Earth Observation
-              </p>
-            </div>
-          </button>
-
-          <button
-            onClick={onCloseMobile}
-            className="lg:hidden p-1.5 rounded-md text-[#8fa597] hover:text-white hover:bg-[#1a3526] cursor-pointer"
-            aria-label="Close navigation menu"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Grouped Navigation */}
-        <nav className="p-3 space-y-4 overflow-y-auto max-h-[calc(100vh-195px)]">
-          {navGroups.map((group) => (
-            <div key={group.label}>
-              <div className="px-3 mb-1.5 text-[13px] font-semibold uppercase tracking-wider text-[#7f9888]">
-                {group.label}
-              </div>
-              <div className="space-y-0.5">
-                {group.items.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = activeTab === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => handleSelect(item.id)}
-                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-[13.5px] transition-colors cursor-pointer text-left ${
-                        isActive
-                          ? 'bg-[#193827] text-white font-semibold border border-emerald-500/25'
-                          : 'text-[#b4c4ba] font-medium hover:text-white hover:bg-[#163022]'
-                      }`}
-                    >
-                      <div className="flex items-center space-x-2.5 truncate">
-                        <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-emerald-400' : 'text-[#7f9888]'}`} />
-                        <span className="truncate">{item.label}</span>
-                      </div>
-                      {item.badge > 0 ? (
-                        <span className="px-1.5 py-0.5 rounded-md text-xs font-semibold bg-amber-600 text-white font-mono tabular-nums">
-                          {item.badge}
-                        </span>
-                      ) : null}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </nav>
-      </div>
-
-      {/* Footer Platform Context */}
-      <div className="p-3 border-t border-[#1c3829] space-y-2.5 bg-[#0c1c14]">
-        <div className="px-2.5 py-2 rounded-lg bg-[#142b1f] border border-[#1f402f] text-[13px] space-y-1">
-          <div className="flex items-center justify-between text-[#9bb1a3]">
-            <span className="flex items-center gap-1.5 font-medium">
-              <Satellite className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Coverage</span>
-            </span>
-            <span className="font-mono text-xs text-emerald-300">Pan-India</span>
-          </div>
-          <div className="text-xs text-[#789182] leading-snug">
-            Sentinel-2 L2A (10m) &bull; CHIRPS &bull; SMAP
-          </div>
-        </div>
-
-        <button
-          onClick={() => handleSelect('landing')}
-          className="w-full flex items-center justify-center space-x-1.5 px-3 py-2 rounded-lg text-xs font-medium text-[#b4c4ba] hover:text-white bg-[#142b1f] hover:bg-[#1a3728] border border-[#234734] transition cursor-pointer"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Platform Overview</span>
+  const select = id => { setActiveTab(id); onCloseMobile(); };
+  const content = (
+    <aside className="workspace-sidebar flex h-full w-64 shrink-0 flex-col border-r border-[#d3dfe3] bg-[#f8faf9] text-[#324a59]">
+      <div className="flex items-center justify-between border-b border-[#d3dfe3] px-4 py-5">
+        <button onClick={() => select('dashboard')} className="flex items-center gap-3 text-left">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#e0edf1] text-[#347894]"><Sprout size={23} /></span>
+          <span><span className="block text-lg font-bold tracking-tight text-[#192e3e]">AgriSentinel</span>
+            <span className="block text-xs font-medium text-[#4d6471]">Earth Observation</span></span>
         </button>
+        <button onClick={onCloseMobile} className="rounded-lg p-2 text-slate-600 lg:hidden" aria-label="Close navigation"><X size={18} /></button>
+      </div>
+      <nav className="sidebar-navigation flex-1 space-y-4 overflow-y-auto p-3">
+        {groups.map(group => (
+          <div key={group.label} className="sidebar-group" data-group={group.label}>
+            <button type="button" onClick={() => toggleGroup(group.label)}
+              aria-expanded={!collapsedGroups[group.label]}
+              aria-controls={`sidebar-group-${group.items[0][0]}`}
+              className="sidebar-group-toggle mb-2 flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-bold uppercase tracking-wider">
+              <span>{group.label}</span>
+              <ChevronDown size={16} className={`shrink-0 transition-transform ${collapsedGroups[group.label] ? '-rotate-90' : ''}`} />
+            </button>
+            <div id={`sidebar-group-${group.items[0][0]}`} hidden={!!collapsedGroups[group.label]} className="space-y-1">
+              {group.items.map(([id, label, Icon]) => (
+                <button key={id} onClick={() => select(id)} aria-current={activeTab === id ? 'page' : undefined}
+                  className={`sidebar-link flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition ${activeTab === id ? 'is-active font-semibold' : 'font-medium'}`}>
+                  <span className="sidebar-link-icon"><Icon size={17} className="shrink-0" /></span><span className="flex-1">{label}</span>
+                  {id === 'alerts' && unreadAlertsCount > 0 && <span className="rounded-full bg-amber-100 px-2 text-xs font-bold text-amber-800">{unreadAlertsCount}</span>}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </nav>
+      <div className="border-t border-[#d3dfe3] p-4">
+        <div className="sidebar-coverage rounded-xl p-3 text-xs">
+          <div className="mb-1 flex items-center gap-2 font-bold"><Satellite size={15} /> Pan-India coverage</div>
+          Sentinel-2  /  CHIRPS  /  SMAP
+        </div>
       </div>
     </aside>
   );
-
-  return (
-    <>
-      {/* Desktop Fixed Sidebar */}
-      <div className="hidden lg:block shrink-0">
-        <div className="sticky top-0 h-screen">{sidebarContent}</div>
-      </div>
-
-      {/* Mobile Drawer Overlay */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div
-            className="fixed inset-0 bg-black/45"
-            onClick={onCloseMobile}
-            aria-hidden="true"
-          />
-          <div className="relative z-10 h-full">{sidebarContent}</div>
-        </div>
-      )}
-    </>
-  );
+  return <><div className="sticky top-0 hidden h-dvh shrink-0 self-start lg:block">
+    {sidebarCollapsed ? <aside className="flex h-full w-14 flex-col items-center gap-3 border-r border-[#d3dfe3] bg-[#f8faf9] py-4">
+      <button type="button" onClick={() => setSidebarCollapsed(false)} aria-label="Expand sidebar" title="Expand sidebar"
+        className="rounded-lg p-2 text-[#347894] hover:bg-[#e8f0f3]"><PanelLeftOpen size={21}/></button>
+      <button type="button" onClick={() => select('dashboard')} title="Overview Dashboard" aria-label="Overview Dashboard"
+        className="rounded-lg bg-[#e0edf1] p-2 text-[#347894]"><Sprout size={21}/></button>
+    </aside> : <div className="relative h-full">
+      {content}
+      <button type="button" onClick={() => setSidebarCollapsed(true)} aria-label="Collapse sidebar" title="Collapse sidebar"
+        className="absolute right-2 top-6 rounded-lg bg-[#e8f0f3] p-1.5 text-[#347894] hover:bg-[#dcebf0]"><PanelLeftClose size={18}/></button>
+    </div>}
+    </div>
+    {mobileOpen && <div className="fixed inset-0 z-50 flex lg:hidden">
+      <button className="absolute inset-0 bg-slate-900/30" onClick={onCloseMobile} aria-label="Close navigation overlay" />
+      <div className="relative h-full">{content}</div>
+    </div>}</>;
 }

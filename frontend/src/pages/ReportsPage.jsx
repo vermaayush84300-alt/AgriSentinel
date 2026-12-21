@@ -32,6 +32,7 @@ export default function ReportsPage({
   const [format, setFormat] = useState('PDF');
   const [generating, setGenerating] = useState(false);
   const [successMsg, setSuccessMsg] = useState(null);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const fetchReports = async () => {
     try {
@@ -49,6 +50,7 @@ export default function ReportsPage({
   const handleGenerate = async () => {
     setGenerating(true);
     setSuccessMsg(null);
+    setErrorMsg('');
     try {
       const res = await generateReport({
         region_id: currentRegion.id,
@@ -58,7 +60,7 @@ export default function ReportsPage({
       await fetchReports();
       setTimeout(() => setSuccessMsg(null), 5000);
     } catch (err) {
-      console.error(err);
+      setErrorMsg('Report generation failed. Check the API connection and retry.');
     } finally {
       setGenerating(false);
     }
@@ -115,6 +117,7 @@ export default function ReportsPage({
         </div>
       </div>
 
+      {errorMsg && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{errorMsg}</p>}
       {successMsg && (
         <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-800 text-xs flex items-center space-x-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-600" />

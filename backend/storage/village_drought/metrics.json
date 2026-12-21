@@ -1,0 +1,97 @@
+{
+  "source": "india_drought_training_20000.csv",
+  "model": "Random Forest multi-output regression",
+  "split": "Held-out 1-degree geographic cells, 64/16/20 approximate group split",
+  "rows": {
+    "train": 13389,
+    "validation": 2801,
+    "test": 3810
+  },
+  "metrics": {
+    "validation": {
+      "kharif_drought_index_t+1": {
+        "mae": 0.0774,
+        "rmse": 0.1183,
+        "r2": 0.7995,
+        "persistence_mae": 0.2261
+      },
+      "kharif_severe_drought_index_t+1": {
+        "mae": 0.0562,
+        "rmse": 0.0879,
+        "r2": 0.802,
+        "persistence_mae": 0.1347
+      },
+      "rabi_drought_index_t+1": {
+        "mae": 0.0723,
+        "rmse": 0.103,
+        "r2": 0.4228,
+        "persistence_mae": 0.1949
+      },
+      "rabi_severe_drought_index_t+1": {
+        "mae": 0.0116,
+        "rmse": 0.0291,
+        "r2": 0.4332,
+        "persistence_mae": 0.0939
+      },
+      "year_drought_index_t+1": {
+        "mae": 0.051,
+        "rmse": 0.0694,
+        "r2": 0.7642,
+        "persistence_mae": 0.1225
+      },
+      "year_severe_drought_index_t+1": {
+        "mae": 0.0308,
+        "rmse": 0.0448,
+        "r2": 0.7526,
+        "persistence_mae": 0.07
+      }
+    },
+    "test": {
+      "kharif_drought_index_t+1": {
+        "mae": 0.0837,
+        "rmse": 0.1227,
+        "r2": 0.7685,
+        "persistence_mae": 0.2302
+      },
+      "kharif_severe_drought_index_t+1": {
+        "mae": 0.0514,
+        "rmse": 0.0873,
+        "r2": 0.7963,
+        "persistence_mae": 0.112
+      },
+      "rabi_drought_index_t+1": {
+        "mae": 0.0635,
+        "rmse": 0.0892,
+        "r2": 0.5162,
+        "persistence_mae": 0.1925
+      },
+      "rabi_severe_drought_index_t+1": {
+        "mae": 0.0163,
+        "rmse": 0.0391,
+        "r2": 0.2659,
+        "persistence_mae": 0.088
+      },
+      "year_drought_index_t+1": {
+        "mae": 0.0559,
+        "rmse": 0.075,
+        "r2": 0.7284,
+        "persistence_mae": 0.1391
+      },
+      "year_severe_drought_index_t+1": {
+        "mae": 0.0289,
+        "rmse": 0.0443,
+        "r2": 0.7587,
+        "persistence_mae": 0.072
+      }
+    }
+  },
+  "targets": [
+    "kharif_drought_index_t+1",
+    "kharif_severe_drought_index_t+1",
+    "rabi_drought_index_t+1",
+    "rabi_severe_drought_index_t+1",
+    "year_drought_index_t+1",
+    "year_severe_drought_index_t+1"
+  ],
+  "limitations": "Predicts the supplied t+1 indices from historical indices and irrigation. Spatial blocks are not buffered. Target timing follows the CSV column names. Demographic columns are excluded."
+}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Satellite, 
   Search, 
@@ -12,7 +12,7 @@ import {
   Info
 } from 'lucide-react';
 import MapComponent from '../components/MapComponent';
-import { searchSatelliteImagery, exportSatelliteTile } from '../services/api';
+import { searchSatelliteImagery, getDynamicWorld, getCfsTemperature } from '../services/api';
 
 export default function SatelliteExplorerPage({
   regions = [],
@@ -29,6 +29,14 @@ export default function SatelliteExplorerPage({
   const [loading, setLoading] = useState(false);
   const [activeImage, setActiveImage] = useState(null);
   const [exportMessage, setExportMessage] = useState(null);
+  const [error, setError] = useState('');
+  const requestId = useRef(0);
+  const [dw, setDw] = useState({ status: 'idle' });
+  const [dwMode, setDwMode] = useState('labels');
+  const [confidence, setConfidence] = useState(0.6);
+  const dwRequest = useRef(null);
+  const [cfs, setCfs] = useState({ status: 'idle' });
+  const cfsRequest = useRef(null);
 
   const currentRegion = selectedRegion || regions[0] || {
     id: 1,
@@ -40,9 +48,78 @@ export default function SatelliteExplorerPage({
     country: "India"
   };
 
+  useEffect(() => {
+    dwRequest.current?.abort();
+    cfsRequest.current?.abort();
+    setDw({ status: 'idle' });
+    setCfs({ status: 'idle' });
+    return () => { dwRequest.current?.abort(); cfsRequest.current?.abort(); };
+  }, [currentRegion.id, currentRegion.latitude, currentRegion.longitude, startDate, endDate, confidence]);
+
+  const loadCfs = async () => {
+    cfsRequest.current?.abort();
+    const controller = new AbortController();
+    cfsRequest.current = controller;
+    setCfs({ status: 'loading' });
+    setOverlayMode('cfs');
+    try {
+      const { data } = await getCfsTemperature({
+        latitude: currentRegion.latitude, longitude: currentRegion.longitude,
+        start_date: startDate, end_date: endDate
+      }, controller.signal);
+      if (!controller.signal.aborted) setCfs({ status: data.count ? 'ready' : 'empty', data });
+    } catch (err) {
+      if (!controller.signal.aborted) setCfs({ status: 'error', message: err.response?.data?.detail || 'Unable to load NOAA temperature.' });
+    }
+  };
+
+  const loadDynamicWorld = async () => {
+    dwRequest.current?.abort();
+    const controller = new AbortController();
+    dwRequest.current = controller;
+    setDw({ status: 'loading' });
+    setOverlayMode('dynamic');
+    try {
+      const { data } = await getDynamicWorld({
+        latitude: currentRegion.latitude, longitude: currentRegion.longitude,
+        start_date: startDate, end_date: endDate, radius_km: 5, confidence
+      }, controller.signal);
+      if (!controller.signal.aborted) setDw({ status: data.count ? 'ready' : 'empty', data });
+    } catch (err) {
+      if (!controller.signal.aborted) setDw({ status: 'error', message: err.response?.data?.detail || 'Unable to load Dynamic World.' });
+    }
+  };
+
+  const downloadDynamicWorldSummary = () => {
+    if (dw.status !== 'ready') return;
+    const summary = {
+      source: 'GOOGLE/DYNAMICWORLD/V1',
+      region: currentRegion.name,
+      latitude: currentRegion.latitude, longitude: currentRegion.longitude,
+      radius_km: 5, start_date: startDate, end_date: endDate,
+      confidence, image_count: dw.data.count, classes: dw.data.classes,
+      attribution: dw.data.attribution
+    };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(summary, null, 2)], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'dynamic-world-summary.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
   const handleSearch = async () => {
-    setLoading(true);
+    const id = ++requestId.current;
+    setError('');
     setExportMessage(null);
+    setImageryList([]);
+    setActiveImage(null);
+    if (!startDate || !endDate || startDate > endDate) {
+      setLoading(false);
+      setError('Choose a valid date interval with the start before the end.');
+      return;
+    }
+    setLoading(true);
     try {
       const res = await searchSatelliteImagery({
         region_id: currentRegion.id,
@@ -53,34 +130,33 @@ export default function SatelliteExplorerPage({
         satellite_source: selectedSatellite,
         max_cloud_percentage: maxCloud
       });
+      if (id !== requestId.current) return;
       const items = res.data.imagery || [];
       setImageryList(items);
-      if (items.length > 0) {
-        setActiveImage(items[0]);
-      }
+      setActiveImage(items[0] || null);
     } catch (err) {
-      console.error('Error searching imagery:', err);
+      if (id !== requestId.current) return;
+      setError(err.response?.data?.detail || 'Unable to reach the satellite catalog. Please retry.');
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
   };
 
   useEffect(() => {
     handleSearch();
-  }, [currentRegion, selectedSatellite]);
+    return () => { requestId.current += 1; };
+  }, [currentRegion.id, currentRegion.latitude, currentRegion.longitude, selectedSatellite]);
 
-  const handleExport = async (format = 'GeoTIFF') => {
-    try {
-      const res = await exportSatelliteTile({
-        product_id: activeImage?.product_id,
-        format: format,
-        region_id: currentRegion.id
-      });
-      setExportMessage(`Successfully exported ${format} tile metadata package!`);
-      setTimeout(() => setExportMessage(null), 4000);
-    } catch (err) {
-      console.error(err);
-    }
+  const handleExport = () => {
+    if (!activeImage) return;
+    const blob = new Blob([JSON.stringify(activeImage, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${activeImage.product_id}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setExportMessage('Observation metadata downloaded.');
   };
 
   return (
@@ -131,8 +207,7 @@ export default function SatelliteExplorerPage({
               <option value="Sentinel-2">Sentinel-2 (MSI Harmonized L2A)</option>
               <option value="Sentinel-1">Sentinel-1 (SAR C-Band GRD)</option>
               <option value="Landsat-8">Landsat-8 (Collection 2 Tier 1 L2)</option>
-              <option value="Sentinel-3">Sentinel-3 (OLCI Radiance)</option>
-              <option value="India-Canopy-Model">India Agro-Forest Canopy 2026 (Sentinel-2 + SAR)</option>
+
             </select>
           </div>
 
@@ -186,44 +261,90 @@ export default function SatelliteExplorerPage({
           </div>
         </div>
 
-        {/* Visualization composite selector */}
-        <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="flex items-center space-x-2">
-            <span className="font-semibold text-slate-600">Spectral Composite:</span>
-            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
-              <button
-                onClick={() => setOverlayMode('rgb')}
-                className={`px-3 py-1 rounded-md text-xs font-medium cursor-pointer transition ${
-                  overlayMode === 'rgb' ? 'bg-white shadow-xs text-slate-900 font-bold' : 'text-slate-600'
-                }`}
-              >
-                RGB (True Color 4-3-2)
-              </button>
-              <button
-                onClick={() => setOverlayMode('false_color')}
-                className={`px-3 py-1 rounded-md text-xs font-medium cursor-pointer transition ${
-                  overlayMode === 'false_color' ? 'bg-white shadow-xs text-slate-900 font-bold' : 'text-slate-600'
-                }`}
-              >
-                Color Infrared (NIR-Red-Green 8-4-3)
-              </button>
-              <button
-                onClick={() => setOverlayMode('ndvi')}
-                className={`px-3 py-1 rounded-md text-xs font-medium cursor-pointer transition ${
-                  overlayMode === 'ndvi' ? 'bg-white shadow-xs text-slate-900 font-bold' : 'text-slate-600'
-                }`}
-              >
-                NDVI Density Palette
-              </button>
-            </div>
-          </div>
-
-          <div className="text-slate-500 text-[13px] flex items-center gap-1">
-            <Info className="w-3 h-3 text-emerald-600" />
-            <span>Displaying surface reflectance scaled to [0.0 - 0.3] dynamic range.</span>
-          </div>
+        <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-3 text-xs">
+          <span className="font-semibold text-slate-600">Map display:</span>
+          {[
+            ['rgb', 'World imagery'],
+            ['ndvi', 'Regional NDVI estimate'],
+            ['dynamic', 'Dynamic World'],
+            ['cfs', 'NOAA temperature']
+          ].map(([mode, label]) => (
+            <button key={mode} aria-pressed={overlayMode === mode} onClick={() => {
+              setOverlayMode(mode);
+              if (mode === 'dynamic' && dw.status === 'idle') loadDynamicWorld();
+              if (mode === 'cfs' && cfs.status === 'idle') loadCfs();
+            }}
+              className={`px-3 py-1.5 rounded-lg border font-medium ${overlayMode === mode ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}`}>
+              {label}
+            </button>
+          ))}
+          <span className="text-slate-500">Map layers are regional references. Select a catalog observation below for its assets.</span>
         </div>
       </div>
+
+      {overlayMode === 'cfs' && (
+        <section className="space-y-3 rounded-xl border border-sky-200 bg-white p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="font-bold text-slate-900">NOAA CFSv2 air temperature</h3>
+              <p className="text-xs text-slate-600">Mean 2 m air temperature across the selected dates, at approximately 22 km resolution.</p>
+            </div>
+            <button onClick={loadCfs} disabled={cfs.status === 'loading'} className="rounded-lg bg-sky-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">Load temperature</button>
+            <button onClick={() => setActiveTab('climate')} className="rounded-lg border border-sky-200 px-3 py-2 text-sm font-semibold text-sky-800">Open trained temperature map</button>
+          </div>
+          {cfs.status === 'loading' && <p role="status" className="text-sm text-slate-600">Loading NOAA temperature…</p>}
+          {cfs.status === 'error' && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{cfs.message}</p>}
+          {cfs.status === 'empty' && <p className="text-sm text-slate-600">No CFSv2 images found for the selected dates.</p>}
+          {cfs.status === 'ready' && <p className="text-sm text-slate-700">
+            Regional grid temperature <strong>{cfs.data.mean_celsius ?? '—'} °C</strong> ({cfs.data.mean_kelvin ?? '—'} K) · {cfs.data.count} six-hourly images
+          </p>}
+          <div className="h-2 rounded-full" style={{ background: 'linear-gradient(to right, blue, purple, cyan, green, yellow, red)' }} />
+          <div className="flex justify-between text-xs text-slate-600"><span>220 K / −53 °C</span><span>310 K / 37 °C</span></div>
+          <a href="https://developers.google.com/earth-engine/datasets/catalog/NOAA_CFSV2_FOR6H_HARMONIZED" target="_blank" rel="noreferrer" className="text-xs text-sky-700 underline">NOAA CFSv2 dataset documentation</a>
+        </section>
+      )}
+
+      {overlayMode === 'dynamic' && (
+        <section className="space-y-3 rounded-xl border border-emerald-200 bg-white p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="font-bold text-slate-900">Dynamic World land cover</h3>
+              <p className="text-xs text-slate-600">10 m predictions within 5 km of the selected region center.</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <select aria-label="Dynamic World layer" value={dwMode} onChange={e => setDwMode(e.target.value)} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm">
+                <option value="labels">Land-cover classes</option>
+                <option value="crops">Crop probability</option>
+              </select>
+              <label className="text-xs text-slate-600">Confidence
+                <select value={confidence} onChange={e => setConfidence(Number(e.target.value))} className="ml-2 rounded-lg border border-slate-200 p-2">
+                  {[0.4, 0.6, 0.8].map(n => <option key={n} value={n}>{Math.round(n * 100)}%</option>)}
+                </select>
+              </label>
+              <button onClick={loadDynamicWorld} disabled={dw.status === 'loading'} className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">Load layer</button>
+            </div>
+          </div>
+          {dw.status === 'loading' && <p role="status" className="text-sm text-slate-600">Loading Earth Engine data…</p>}
+          {dw.status === 'error' && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{dw.message}</p>}
+          {dw.status === 'empty' && <p className="text-sm text-slate-600">No Dynamic World images found for this region and date interval.</p>}
+          {dw.status === 'ready' && <>
+            <p className="text-xs text-slate-600">{dw.data.count} source images. Class shares use pixels meeting the confidence threshold. Crop probability shows the temporal mean from pale to dark green.</p>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+              {dw.data.classes.map(item => <div key={item.name} className="rounded-lg border border-slate-200 p-2 text-xs">
+                <div className="flex items-center gap-2 font-semibold text-slate-800"><span className="h-3 w-3 rounded" style={{ background: item.color }} />{item.name.replaceAll('_', ' ')}</div>
+                <div className="mt-1 text-slate-600">Share {item.classified_share == null ? '—' : (item.classified_share * 100).toFixed(1) + '%'}</div>
+                <div className="text-slate-600">Mean probability {item.mean_probability == null ? '—' : (item.mean_probability * 100).toFixed(1) + '%'}</div>
+              </div>)}
+            </div>
+            <button onClick={downloadDynamicWorldSummary} className="flex items-center gap-2 rounded-lg border border-emerald-200 px-3 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">
+              <Download size={15} /> Download regional summary
+            </button>
+          </>}
+          <p className="text-xs text-slate-500">{dw.data?.attribution || 'This dataset is produced for the Dynamic World Project by Google in partnership with National Geographic Society and the World Resources Institute.'} <a className="underline" href="https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_DYNAMICWORLD_V1" target="_blank" rel="noreferrer">Dataset documentation</a></p>
+        </section>
+      )}
+
+      {error && <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{error}</div>}
 
       {exportMessage && (
         <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-800 text-xs flex items-center space-x-2">
@@ -232,21 +353,24 @@ export default function SatelliteExplorerPage({
         </div>
       )}
 
-      {/* Main Map & Granules Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Map View (2 cols) */}
-        <div className="lg:col-span-2 space-y-2">
+      {/* Full-width map with observation details below */}
+      <div className="space-y-5">
+        <section className="min-w-0 space-y-2" aria-label="Satellite map">
           <MapComponent
             regions={regions}
             selectedRegion={currentRegion}
             onSelectRegion={onSelectRegion}
-            overlayType={overlayMode}
-            className="h-[480px]"
+            activeLayer="NDVI"
+            showRegionalOverlay={overlayMode === 'ndvi'}
+            externalTileUrl={overlayMode === 'cfs' && cfs.status === 'ready' ? cfs.data.tile_url : overlayMode === 'dynamic' && dw.status === 'ready' ? (dwMode === 'crops' ? dw.data.crop_tile_url : dw.data.tile_url) : null}
+            externalLayerName={overlayMode === 'cfs' ? 'NOAA CFSv2 temperature' : 'Dynamic World'}
+            externalZoom={overlayMode === 'cfs' ? 5 : 10}
+            className="h-[clamp(360px,65vh,760px)] w-full rounded-xl"
           />
-        </div>
+        </section>
 
-        {/* Selected Granule Details & Provenance (1 col) */}
-        <div className="space-y-4">
+        {/* Metadata and observations sit below the map */}
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
           <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-2xs space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
@@ -274,22 +398,22 @@ export default function SatelliteExplorerPage({
                   </div>
                   <div className="p-2 bg-slate-50 rounded border border-slate-100">
                     <span className="text-xs text-slate-500 block">Cloud Cover</span>
-                    <span className="font-bold text-slate-800">{activeImage.cloud_cover}%</span>
+                    <span className="font-bold text-slate-800">{activeImage.cloud_cover == null ? 'Not available' : `${activeImage.cloud_cover}%`}</span>
                   </div>
                   <div className="p-2 bg-slate-50 rounded border border-slate-100">
                     <span className="text-xs text-slate-500 block">Spatial Resolution</span>
-                    <span className="font-bold text-slate-800">{activeImage.spatial_resolution_m}m</span>
+                    <span className="font-bold text-slate-800">{activeImage.spatial_resolution_m ? `${activeImage.spatial_resolution_m}m` : 'Not available'}</span>
                   </div>
                   <div className="p-2 bg-slate-50 rounded border border-slate-100">
                     <span className="text-xs text-slate-500 block">Atmospheric Quality</span>
-                    <span className="font-bold text-emerald-700">Validated L2A</span>
+                    <span className="font-bold text-emerald-700">{activeImage.surface_reflectance ? 'Optical product' : 'Radar product'}</span>
                   </div>
                 </div>
 
                 <div>
                   <span className="text-slate-500 block text-[13px] mb-1">Available Spectral Bands:</span>
                   <div className="flex flex-wrap gap-1">
-                    {(activeImage.bands_available || ["B2", "B3", "B4", "B8", "B11", "B12"]).map((b, idx) => (
+                      {(activeImage.bands_available || []).filter(b => ['B2','B3','B4','B8','B11','B12','red','green','blue','nir','swir16','swir22'].includes(b)).map((b, idx) => (
                       <span key={idx} className="bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded text-xs font-mono">
                         {b}
                       </span>
@@ -307,20 +431,26 @@ export default function SatelliteExplorerPage({
                   </div>
                 )}
 
+                {activeImage.assets && <div className="flex flex-wrap gap-2">
+                  {Object.entries(activeImage.assets).filter(([name, href]) => name === 'thumbnail' && typeof href === 'string' && href.startsWith('https://')).map(([name, href]) => (
+                    <a key={name} href={href} target="_blank" rel="noreferrer" className="rounded border border-slate-200 px-2 py-1 text-emerald-700 hover:bg-emerald-50">{name}</a>
+                  ))}
+                </div>}
+
                 {/* Export / Download Buttons */}
                 <div className="pt-3 border-t border-slate-100 flex space-x-2">
                   <button
-                    onClick={() => handleExport('GeoTIFF')}
+                    onClick={handleExport}
                     className="flex-1 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold flex items-center justify-center space-x-1 transition cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
-                    <span>Download GeoTIFF</span>
+                    <span>Download metadata</span>
                   </button>
                   <button
                     onClick={() => setActiveTab('vegetation')}
                     className="py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition cursor-pointer"
                   >
-                    Compute NDVI
+                    Vegetation analysis
                   </button>
                 </div>
               </div>
@@ -334,12 +464,16 @@ export default function SatelliteExplorerPage({
           {/* Granule Results Carousel / List */}
           <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs space-y-2">
             <h5 className="font-bold text-slate-800 text-xs">Available Observations ({imageryList.length})</h5>
+            {loading && <p role="status" className="text-xs text-slate-500">Searching catalog…</p>}
+            {!loading && !error && imageryList.length === 0 && <p className="text-xs text-slate-500">No observations match these filters.</p>}
             <div className="space-y-1.5 max-h-48 overflow-y-auto">
               {imageryList.map((img, i) => (
-                <div
-                  key={i}
+                <button
+                  key={img.product_id}
+                  type="button"
+                  aria-pressed={activeImage?.product_id === img.product_id}
                   onClick={() => setActiveImage(img)}
-                  className={`p-2 rounded-lg border text-xs cursor-pointer transition flex items-center justify-between ${
+                  className={`w-full text-left p-2 rounded-lg border text-xs cursor-pointer transition flex items-center justify-between ${
                     activeImage?.product_id === img.product_id
                       ? 'bg-emerald-50 border-emerald-300 font-semibold text-emerald-950'
                       : 'border-slate-100 hover:bg-slate-50 text-slate-700'
@@ -350,7 +484,7 @@ export default function SatelliteExplorerPage({
                     <div className="text-xs text-slate-400">Cloud: {img.cloud_cover}% &bull; {img.spatial_resolution_m}m</div>
                   </div>
                   <Eye className="w-3.5 h-3.5 text-slate-400" />
-                </div>
+                </button>
               ))}
             </div>
           </div>

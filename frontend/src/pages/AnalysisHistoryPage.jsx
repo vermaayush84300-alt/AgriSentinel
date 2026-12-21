@@ -95,7 +95,8 @@ export default function AnalysisHistoryPage({ onSelectRegion = () => {}, setActi
     try {
       await deleteHistoryItem(id, type);
     } catch (err) {
-      console.warn("Offline delete item:", err);
+      window.alert('Could not delete the saved record. Check the connection and retry.');
+      return;
     }
     setHistoryItems(historyItems.filter(item => item.id !== id || item.type !== type));
   };

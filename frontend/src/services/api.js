@@ -16,6 +16,22 @@ const api = axios.create({
   },
 });
 
+export const getPowerWeather = (latitude, longitude, signal) =>
+  api.get('/weather/power', { params: { latitude, longitude }, signal });
+
+export const getDynamicWorld = (params, signal) =>
+  api.get('/satellite/dynamic-world', { params, signal, timeout: 90000 });
+
+export const getCfsTemperature = (params, signal) =>
+  api.get('/satellite/cfs-temperature', { params, signal, timeout: 90000 });
+
+export const getClimateModel = () => api.get('/climate/model');
+export const getClimateForecast = (params, signal) => api.get('/climate/forecast', { params, signal, timeout: 90000 });
+export const getTemperatureMap = (params, signal) => api.get('/climate/temperature-map', { params, signal, timeout: 90000 });
+export const getNoaaModelStatus = () => api.get('/climate/noaa-status');
+export const getVillageModel = () => api.get('/village-drought/model', { timeout: 90000 });
+export const getVillagePoints = (params, signal) => api.get('/village-drought/points', { params, signal, timeout: 90000 });
+
 // Indian States and Union Territories list for universal search
 export const INDIAN_STATES = [
   "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh",
@@ -1137,3 +1153,10 @@ export const getReportDownloadUrl = (id) => {
 };
 
 export default api;
+
+export const getForestObservations = (params, signal) => api.get('/satellite/forest-observations', { params, signal, timeout: 90000 });
+
+export const getIndiaClimateHistory = (date, signal) => api.get('/climate/india-history', { params: { date }, signal, timeout: 150000 });
+export const getIndiaRainMap = (date, signal) => api.get('/climate/india-history', {
+  params: { date, parameter: 'PRECTOTCORR' }, signal, timeout: 150000
+});

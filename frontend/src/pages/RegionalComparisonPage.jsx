@@ -15,9 +15,10 @@ import {
   Plus,
   X
 } from 'lucide-react';
-import { compareRegions } from '../services/api';
+import { compareRegions, getPowerWeather } from '../services/api';
+import { indiaStates, indiaUnionTerritories } from '../data/indiaAdministrativeAreas';
 
-export default function RegionalComparisonPage({ regions = [] }) {
+function AgriculturalZoneComparison({ regions = [] }) {
   // Default to selecting 3 diverse Indian regions
   const [selectedIds, setSelectedIds] = useState([
     regions[0]?.id || 1, // Maharashtra (Marathwada)
@@ -36,33 +37,10 @@ export default function RegionalComparisonPage({ regions = [] }) {
       const res = await compareRegions(selectedIds);
       setComparisonData(res.data);
     } catch (err) {
-      console.warn("Backend compare endpoint unavailable, using local multi-region synthesis:", err);
-      // Fallback local synthesis
-      const selectedRegions = regions.filter(r => selectedIds.includes(r.id));
-      const metrics = selectedRegions.map(r => ({
-        id: r.id,
-        name: r.name,
-        state: r.state,
-        district: r.district,
-        ndvi: r.ndvi_mean ?? r.ndvi ?? 0.60,
-        ndmi: r.ndmi_mean ?? r.ndmi ?? 0.30,
-        ndwi: r.ndwi_mean ?? r.ndwi ?? -0.35,
-        rainfall_anomaly_pct: r.rainfall_anomaly ?? 0.0,
-        soil_moisture: r.soil_moisture ?? 0.22,
-        composite_drought_index: r.composite_drought_index ?? 0.25,
-        drought_category: r.drought_category ?? "Normal Indicators",
-        stress_status: r.stress_status ?? "Healthy Vegetation"
-      }));
-
-      setComparisonData({
-        compared_count: metrics.length,
-        regions: metrics,
-        summary_insights: [
-          `Highest vegetative vigor observed in ${metrics[0]?.name || 'the parcel'} with NDVI ${(metrics[0]?.ndvi || 0.65).toFixed(2)}.`,
-          "Multi-indicator comparison confirms substantial variance between semi-arid western zones and northern irrigated tracts."
-        ],
-        correlation_notes: "Comparative normalization incorporates Sentinel-2 10m L2A, CHIRPS rainfall departure, and SMAP soil moisture."
-      });
+      console.warn("Backend comparison unavailable:", err);
+      setError('Agricultural zone comparison is unavailable. Please retry.');
+      setComparisonData(null);
+      return;
     } finally {
       setLoading(false);
     }
@@ -144,6 +122,7 @@ export default function RegionalComparisonPage({ regions = [] }) {
       </div>
 
       {/* Comparison Metrics Grid / Cards */}
+      {error && <p role="alert" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">{error}</p>}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {compRegions.map((m) => {
           const isDrought = m.composite_drought_index >= 0.50;
@@ -226,4 +205,78 @@ export default function RegionalComparisonPage({ regions = [] }) {
 
     </div>
   );
+}
+
+export default function RegionalComparisonPage({ regions = [] }) {
+  const [selected, setSelected] = useState(['Maharashtra', 'Punjab', 'Rajasthan']);
+  const [weather, setWeather] = useState({});
+  const [attempt, setAttempt] = useState(0);
+  const areas = [...indiaStates, ...indiaUnionTerritories];
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setWeather({});
+    selected.forEach(name => {
+      const area = [...indiaStates, ...indiaUnionTerritories].find(a => a[0] === name);
+      if (!area) return;
+      getPowerWeather(area[1], area[2], controller.signal)
+        .then(({ data }) => {
+          if (!controller.signal.aborted) setWeather(prev => ({ ...prev, [name]: { data } }));
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setWeather(prev => ({ ...prev, [name]: { error: true } }));
+        });
+    });
+    return () => controller.abort();
+  }, [selected, attempt]);
+
+  const toggle = name => setSelected(prev =>
+    prev.includes(name) ? prev.filter(n => n !== name) : prev.length < 5 ? [...prev, name] : prev
+  );
+
+  return <div className="mx-auto max-w-7xl space-y-5 pb-10">
+    <section className="rounded-2xl border border-slate-200 bg-white p-5">
+      <h1 className="text-xl font-bold text-slate-900">Regional comparison</h1>
+      <p className="mt-1 text-sm text-slate-600">Select up to 5 states or union territories to compare recent weather at representative city locations.</p>
+    </section>
+    {[[ 'States', indiaStates ], [ 'Union territories', indiaUnionTerritories ]].map(([label, list]) =>
+      <section key={label} className="rounded-2xl border border-slate-200 bg-white p-4">
+        <h2 className="mb-3 text-sm font-bold text-slate-700">{label} ({list.length})</h2>
+        <div className="flex flex-wrap gap-2">
+          {list.map(([name]) => {
+            const active = selected.includes(name);
+            return <button key={name} type="button" aria-pressed={active}
+              disabled={!active && selected.length >= 5} onClick={() => toggle(name)}
+              className={`rounded-full px-3 py-1.5 text-xs font-semibold disabled:opacity-50 ${active ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-700 hover:bg-teal-50'}`}>
+              {name} {active ? '×' : '+'}
+            </button>;
+          })}
+        </div>
+      </section>
+    )}
+    <div className="flex items-center justify-between">
+      <h2 className="font-bold text-slate-800">Weather comparison · {selected.length}/5 selected</h2>
+      <button type="button" onClick={() => setAttempt(n => n + 1)} className="rounded-lg bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800">Refresh</button>
+    </div>
+    {selected.length < 2 && <p className="text-sm text-slate-600">Select at least two areas to compare.</p>}
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      {selected.map(name => {
+        const result = weather[name];
+        const area = areas.find(a => a[0] === name);
+        return <article key={name} className="rounded-2xl border border-slate-200 bg-white p-5">
+          <h3 className="font-bold text-slate-900">{name}</h3>
+          <p className="mt-1 text-xs text-slate-500">Point {area[1]}°, {area[2]}° · NASA POWER</p>
+          {result?.data ? <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
+            <div className="rounded-xl bg-teal-50 p-3"><span className="block text-slate-600">30-day rain</span><strong className="text-teal-800">{result.data.rain_total_mm} mm</strong></div>
+            <div className="rounded-xl bg-sky-50 p-3"><span className="block text-slate-600">Mean temp.</span><strong className="text-sky-800">{result.data.mean_temp_c} °C</strong></div>
+            {result.data.days?.length > 0 && <p className="col-span-2 text-xs text-slate-500">{result.data.days[0].date} – {result.data.days.at(-1).date}</p>}
+          </div> : <p role="status" className="mt-4 text-sm text-slate-500">{result?.error ? 'Weather unavailable. Use Refresh to retry.' : 'Loading weather…'}</p>}
+        </article>;
+      })}
+    </div>
+    <details className="rounded-2xl border border-slate-200 bg-white p-4">
+      <summary className="cursor-pointer font-semibold text-teal-800">Compare monitored agricultural zones</summary>
+      <div className="mt-4"><AgriculturalZoneComparison regions={regions} /></div>
+    </details>
+  </div>;
 }

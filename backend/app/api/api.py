@@ -9,7 +9,10 @@ from app.api.endpoints import (
     assistant,
     reports,
     alerts,
-    history
+    history,
+    weather,
+    climate,
+    village_drought
 )
 
 api_router = APIRouter()
@@ -23,3 +26,6 @@ api_router.include_router(assistant.router, tags=["AI Assistant"])
 api_router.include_router(reports.router, tags=["Reports"])
 api_router.include_router(alerts.router, tags=["Alerts"])
 api_router.include_router(history.router, tags=["Analysis History"])
+api_router.include_router(weather.router, tags=["Weather"])
+api_router.include_router(climate.router, tags=["Climate Forecast"])
+api_router.include_router(village_drought.router, tags=["Village Drought Model"])

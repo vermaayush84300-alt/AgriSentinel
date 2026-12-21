@@ -118,6 +118,10 @@ export default function MapComponent({
   selectedRegion = null,
   onSelectRegion = () => {},
   activeLayer = 'NDVI',
+  showRegionalOverlay = true,
+  externalTileUrl = null,
+  externalLayerName = 'Dynamic World',
+  externalZoom = 10,
   className = "w-full h-full"
 }) {
   const mapContainerRef = useRef(null);
@@ -198,6 +202,16 @@ export default function MapComponent({
     }
   }, []);
 
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map || !externalTileUrl) return;
+    const layer = L.tileLayer(externalTileUrl, { maxZoom: 18, opacity: 0.85 }).addTo(map);
+    if (selectedRegion?.latitude != null && selectedRegion?.longitude != null) {
+      map.setView([selectedRegion.latitude, selectedRegion.longitude], externalZoom);
+    }
+    return () => { if (mapInstanceRef.current === map) map.removeLayer(layer); };
+  }, [externalTileUrl, externalZoom, selectedRegion?.latitude, selectedRegion?.longitude]);
+
   // Controls helpers
   const handleZoomIn = () => mapInstanceRef.current?.zoomIn();
   const handleZoomOut = () => mapInstanceRef.current?.zoomOut();
@@ -217,7 +231,7 @@ export default function MapComponent({
       map.removeLayer(rasterLayerRef.current);
     }
 
-    const rasterUrl = generateContinuousVegetationRaster(activeLayer);
+    const rasterUrl = showRegionalOverlay ? generateContinuousVegetationRaster(activeLayer) : null;
     if (rasterUrl) {
       // Cover Indian landmass: lat 6.5N to 37.5N, lon 68.0E to 98.0E
       const bounds = [[6.5, 68.0], [37.5, 98.0]];
@@ -256,7 +270,7 @@ export default function MapComponent({
         weight: isSelectedState ? 2.6 : 1.2,
         opacity: 0.95,
         fillColor: fillColor,
-        fillOpacity: fillOpacity,
+        fillOpacity: showRegionalOverlay ? fillOpacity : 0,
         lineCap: 'round',
         lineJoin: 'round'
       };
@@ -402,7 +416,7 @@ export default function MapComponent({
       marker.addTo(markersLayerRef.current);
     });
 
-  }, [regions, selectedRegion, activeLayer]);
+  }, [regions, selectedRegion, activeLayer, showRegionalOverlay]);
 
   return (
     <div className={`relative w-full overflow-hidden ${className}`}>
@@ -414,10 +428,10 @@ export default function MapComponent({
       />
 
       {/* Floating Bottom-Left GIS Controls */}
-      <div className="absolute bottom-20 left-3 z-20 flex flex-col space-y-0.5 bg-[#0f2218]/95 p-1 rounded-lg border border-[#294d38] shadow-md text-white">
+      <div className="absolute bottom-20 left-3 z-20 flex flex-col space-y-0.5 bg-[#f8fcf9]/95 p-1 rounded-lg border border-[#c5dbd0] shadow-md text-[#28534d]">
         <button
           onClick={handleZoomIn}
-          className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-white/10 text-slate-100 transition cursor-pointer"
+          className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-[#e1f1e8] text-[#28534d] transition cursor-pointer"
           title="Zoom In"
           aria-label="Zoom In"
         >
@@ -425,7 +439,7 @@ export default function MapComponent({
         </button>
         <button
           onClick={handleZoomOut}
-          className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-white/10 text-slate-100 transition cursor-pointer"
+          className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-[#e1f1e8] text-[#28534d] transition cursor-pointer"
           title="Zoom Out"
           aria-label="Zoom Out"
         >
@@ -434,7 +448,7 @@ export default function MapComponent({
         <div className="h-[1px] bg-[#294d38] my-0.5" />
         <button
           onClick={handleRecenter}
-          className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-white/10 text-emerald-300 transition cursor-pointer"
+          className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-[#e1f1e8] text-emerald-700 transition cursor-pointer"
           title="Recenter on India"
           aria-label="Recenter on India"
         >
@@ -443,50 +457,49 @@ export default function MapComponent({
       </div>
 
       {/* Floating Bottom-Left Legend Bar */}
-      <div className="absolute bottom-3 left-3 z-20 bg-[#0f2218]/95 px-3.5 py-2 rounded-lg border border-[#294d38] shadow-md">
+      {showRegionalOverlay && <div className="absolute bottom-3 left-3 z-20 bg-[#f8fcf9]/95 px-3.5 py-2 rounded-lg border border-[#c5dbd0] shadow-md">
         {activeLayer === 'LST' ? (
           <>
             <div className="w-56 sm:w-64 h-2.5 rounded-sm overflow-hidden bg-gradient-to-r from-[#0284c7] via-[#eab308] via-[#ea580c] to-[#dc2626]" />
-            <div className="flex justify-between text-xs font-medium text-slate-200 mt-1.5">
+            <div className="flex justify-between text-xs font-medium text-[#365851] mt-1.5">
               <span className="text-sky-300">Cool (&lt;25°C)</span>
-              <span className="text-yellow-300">Moderate</span>
-              <span className="text-orange-300">Warm</span>
-              <span className="text-rose-300">High (&gt;40°C)</span>
+              <span className="text-amber-700">Moderate</span>
+              <span className="text-orange-700">Warm</span>
+              <span className="text-rose-700">High (&gt;40°C)</span>
             </div>
           </>
         ) : activeLayer === 'Soil Moisture' ? (
           <>
             <div className="w-56 sm:w-64 h-2.5 rounded-sm overflow-hidden bg-gradient-to-r from-[#0284c7] via-[#0d9488] via-[#ea580c] to-[#dc2626]" />
-            <div className="flex justify-between text-xs font-medium text-slate-200 mt-1.5">
+            <div className="flex justify-between text-xs font-medium text-[#365851] mt-1.5">
               <span className="text-sky-300">Moist (&gt;30%)</span>
               <span className="text-teal-300">Adequate</span>
-              <span className="text-orange-300">Dry</span>
-              <span className="text-rose-300">Deficit (&lt;12%)</span>
+              <span className="text-orange-700">Dry</span>
+              <span className="text-rose-700">Deficit (&lt;12%)</span>
             </div>
           </>
         ) : (
           <>
-            <div className="w-56 sm:w-64 h-2.5 rounded-sm overflow-hidden bg-gradient-to-r from-[#15803d] via-[#84cc16] via-[#eab308] via-[#ea580c] to-[#991b1b]" />
-            <div className="flex justify-between text-xs font-medium text-slate-200 mt-1.5">
-              <span className="text-emerald-300">Healthy (0.7+)</span>
-              <span className="text-yellow-300">Moderate</span>
-              <span className="text-orange-300">Stressed</span>
-              <span className="text-rose-300">Severe (&lt;0.3)</span>
+            <div className="w-56 sm:w-64 h-2.5 rounded-sm overflow-hidden bg-gradient-to-r from-[#16777a] via-[#84cc16] via-[#eab308] via-[#ea580c] to-[#991b1b]" />
+            <div className="flex justify-between text-xs font-medium text-[#365851] mt-1.5">
+              <span className="text-emerald-700">Healthy (0.7+)</span>
+              <span className="text-amber-700">Moderate</span>
+              <span className="text-orange-700">Stressed</span>
+              <span className="text-rose-700">Severe (&lt;0.3)</span>
             </div>
           </>
         )}
-      </div>
+      </div>}
 
       {/* Top Right Active Layer Indicator */}
-      <div className="absolute top-3 right-3 z-20 bg-[#0f2218]/90 px-3 py-1.5 rounded-lg border border-[#294d38] shadow-sm flex items-center space-x-2 text-white">
+      <div className="absolute top-3 right-3 z-20 bg-[#f8fcf9]/95 px-3 py-1.5 rounded-lg border border-[#c5dbd0] shadow-sm flex items-center space-x-2 text-[#28534d]">
         <span className="w-2 h-2 rounded-full bg-emerald-400" />
-        <span className="text-[13px] font-semibold text-slate-100">{activeLayer} Layer</span>
-        <span className="text-xs text-[#9bb1a3] font-mono">10m &bull; L2A</span>
+        <span className="text-[13px] font-semibold text-[#28534d]">{externalTileUrl ? externalLayerName : showRegionalOverlay ? `${activeLayer} estimate` : 'World imagery'}</span>
       </div>
 
       {/* Satellite attribution in bottom right */}
       <div className="absolute bottom-1 right-2 z-10 text-xs text-white/60 font-mono pointer-events-none drop-shadow">
-        Sentinel-2 &bull; Esri World Imagery
+        Esri World Imagery
       </div>
     </div>
   );

@@ -1,0 +1,65 @@
+{
+  "source": "SSP_Station.xlsx",
+  "sheets": [
+    "PREC 4.5",
+    "TEMP 4.5",
+    "PREC 8.5",
+    "TEMP 8.5"
+  ],
+  "task": "Next-day scenario climate emulation",
+  "train_years": "2020-2024",
+  "validation_years": "2025",
+  "test_years": "2026-2027",
+  "rows": {
+    "train": 21648,
+    "validation": 4380,
+    "test": 8760
+  },
+  "stations": [
+    "SRX",
+    "QAZ",
+    "KOK",
+    "PAH",
+    "GUL",
+    "KUP"
+  ],
+  "scenarios": [
+    "SSP2-4.5",
+    "SSP5-8.5"
+  ],
+  "metrics": {
+    "rain": {
+      "validation": {
+        "n": 4380,
+        "mae": 2.3808,
+        "rmse": 5.0867,
+        "r2": 0.2213,
+        "persistence_mae": 2.5605
+      },
+      "test": {
+        "n": 8760,
+        "mae": 2.4225,
+        "rmse": 5.0051,
+        "r2": 0.2288,
+        "persistence_mae": 2.5222
+      }
+    },
+    "temp": {
+      "validation": {
+        "n": 4380,
+        "mae": 1.0614,
+        "rmse": 1.3641,
+        "r2": 0.9721,
+        "persistence_mae": 1.1404
+      },
+      "test": {
+        "n": 8760,
+        "mae": 0.9959,
+        "rmse": 1.3174,
+        "r2": 0.9736,
+        "persistence_mae": 1.0826
+      }
+    }
+  },
+  "limitations": "Scenario projections, not observed weather or crop-stress labels. Units assumed mm/day and degrees Celsius from sheet values; verify with manuscript metadata."
+}

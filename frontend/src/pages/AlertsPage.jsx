@@ -18,6 +18,7 @@ export default function AlertsPage({ onSelectRegion = () => {}, setActiveTab = (
   const [alerts, setAlerts] = useState([]);
   const [severityFilter, setSeverityFilter] = useState('All');
   const [loading, setLoading] = useState(true);
+  const [actionError, setActionError] = useState('');
 
   const fetchAlerts = async () => {
     setLoading(true);
@@ -83,9 +84,11 @@ export default function AlertsPage({ onSelectRegion = () => {}, setActiveTab = (
     try {
       await markAlertRead(id);
     } catch (err) {
-      console.warn("Offline mark read:", err);
+      setActionError('Could not mark this alert as read. Check the connection and retry.');
+      return;
     }
-    setAlerts(alerts.map(a => a.id === id ? { ...a, is_read: true } : a));
+    setActionError('');
+    setAlerts(previous => previous.map(a => a.id === id ? { ...a, is_read: true } : a));
   };
 
   const getSeverityStyle = (sev) => {
@@ -105,6 +108,7 @@ export default function AlertsPage({ onSelectRegion = () => {}, setActiveTab = (
 
   return (
     <div className="space-y-6 select-none max-w-7xl mx-auto pb-12">
+      {actionError && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{actionError}</p>}
       
       {/* Top Banner */}
       <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
