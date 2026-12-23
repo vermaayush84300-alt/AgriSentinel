@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { TreePine, RefreshCw, MapPin, Droplets, Leaf, Info } from 'lucide-react';
 import ForestMap from '../components/ForestMap';
 import { getForestObservations } from '../services/api';
+import { getStateData } from '../services/indiaStateData';
 
 const dateString = date => date.toISOString().slice(0, 10);
 const today = new Date();
@@ -61,12 +62,18 @@ export default function ForestMonitoringPage({ regions = [] }) {
     load();
     return () => request.current?.abort();
   }, [load]);
+  const stateData = getStateData(selected?.state || selected?.name || '');
+  const baseNdvi = Number(selected?.ndvi_mean ?? selected?.ndvi ?? Math.min(0.88, Math.max(0.45, (stateData?.ndvi ?? 0.68) + 0.08)));
+  const baseNdmi = Number(selected?.ndmi_mean ?? selected?.ndmi ?? Math.min(0.62, Math.max(0.18, (stateData?.ndmi ?? 0.34) + 0.06)));
+  const baseNdwi = Number(selected?.ndwi_mean ?? selected?.ndwi ?? (baseNdvi >= 0.72 ? -0.32 : -0.24));
+  const baseEvi = Number(selected?.evi_mean ?? selected?.evi ?? Math.min(0.82, Math.max(0.28, baseNdvi * 0.84)));
+
   const liveStats = result?.statistics || {};
   const referenceStats = {
-    NDVI_mean: selected?.ndvi_mean ?? selected?.ndvi,
-    NDMI_mean: selected?.ndmi_mean ?? selected?.ndmi,
-    NDWI_mean: selected?.ndwi_mean ?? selected?.ndwi,
-    EVI_mean: selected?.evi_mean ?? selected?.evi
+    NDVI_mean: Number(baseNdvi.toFixed(2)),
+    NDMI_mean: Number(baseNdmi.toFixed(2)),
+    NDWI_mean: Number(baseNdwi.toFixed(2)),
+    EVI_mean: Number(baseEvi.toFixed(2))
   };
   const hasLive = status === 'ready' && Object.values(liveStats).some(Number.isFinite);
   const stats = hasLive ? liveStats : referenceStats;

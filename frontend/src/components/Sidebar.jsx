@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import {
   LayoutDashboard, Map, Layers, AlertTriangle, Flame, GitCompare, History,
-  Bell, FileText, Info, Sprout, TreePine, X, Satellite, MapPin, ChevronDown, Bot
+  Bell, FileText, Info, TreePine, X, Satellite, MapPin, ChevronDown, Bot
 } from 'lucide-react';
+import BrandIcon from './BrandIcon';
 
 export default function Sidebar({ activeTab, setActiveTab, unreadAlertsCount = 0, mobileOpen = false, onCloseMobile = () => {} }) {
   const [collapsedGroups, setCollapsedGroups] = useState({});
@@ -56,9 +57,7 @@ export default function Sidebar({ activeTab, setActiveTab, unreadAlertsCount = 0
       <aside className="relative z-10 flex h-full w-72 shrink-0 flex-col border-r border-[#2e2e36] bg-[#18181c] text-zinc-200 shadow-2xl">
         <div className="flex items-center justify-between border-b border-[#2b2b33] px-4 py-4">
           <button onClick={() => select('dashboard')} className="flex items-center gap-3 text-left cursor-pointer">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 via-teal-500 to-amber-400 text-[#111317]">
-              <Sprout size={20} />
-            </span>
+            <BrandIcon size={34} />
             <span>
               <span className="block text-base font-bold tracking-tight text-white">AgriSentinel</span>
               <span className="block text-xs font-medium text-zinc-400">Earth Observation</span>

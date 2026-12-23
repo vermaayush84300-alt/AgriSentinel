@@ -58,6 +58,7 @@
   html {
     font-size: 16px;
     color-scheme: dark;
+    overflow-x: hidden;
   }
 
   body {
@@ -69,6 +70,8 @@
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: auto;
     -moz-osx-font-smoothing: auto;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
   }
 
   code, pre, .font-mono {

@@ -5,9 +5,9 @@ import {
   MapPin,
   Menu,
   Settings,
-  Sparkles,
-  Sprout
+  Sparkles
 } from 'lucide-react';
+import BrandIcon from './BrandIcon';
 import { INDIAN_STATES } from '../services/api';
 
 const PRIMARY_TABS = [
@@ -109,29 +109,27 @@ export default function Navbar({
 
   return (
     <header
-      className={`bg-[#1c1c1e] text-white sticky top-0 z-40 select-none border-b border-[#2c2c30] transition-transform duration-300 ease-in-out ${
+      className={`bg-[#1c1c1e] text-white sticky top-0 z-40 select-none border-b border-[#2c2c30] pt-[env(safe-area-inset-top)] transition-transform duration-300 ease-in-out ${
         hiddenOnScroll ? '-translate-y-full pointer-events-none' : ''
       }`}
     >
       {/* Row 1: Exact MSN Weather header — Brand + White Pill Search + Settings Gear */}
-      <div className="h-[58px] px-4 sm:px-6 flex items-center justify-between gap-4">
+      <div className="h-[54px] sm:h-[58px] px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
         {/* Brand Wordmark */}
         <button
           onClick={() => setActiveTab('dashboard')}
           className="flex items-center gap-2 shrink-0 cursor-pointer group"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-tr from-[#38bdf8] via-[#10b981] to-[#f472b6] text-white shadow-sm">
-            <Sprout className="w-4 h-4 stroke-[2.6]" />
-          </span>
-          <span className="text-[20px] tracking-tight font-semibold leading-none text-white">
+          <BrandIcon size={30} className="transition-transform duration-200 group-hover:scale-105" />
+          <span className="hidden min-[440px]:inline text-[17px] sm:text-[20px] tracking-tight font-semibold leading-none text-white">
             agri<span className="font-normal text-white">sentinel</span>
           </span>
         </button>
 
         {/* Centered Bright White Pill Search Bar (exact MSN Weather style) */}
-        <div ref={searchContainerRef} className="flex-1 max-w-[660px] relative mx-auto">
+        <div ref={searchContainerRef} className="flex-1 min-w-0 max-w-[660px] relative mx-auto">
           <div className="relative flex items-center">
-            <Search className="w-[18px] h-[18px] text-[#6b7280] absolute left-4 pointer-events-none" />
+            <Search className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-[#6b7280] absolute left-3 sm:left-4 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
@@ -140,9 +138,9 @@ export default function Navbar({
                 setIsDropdownOpen(true);
               }}
               onFocus={() => setIsDropdownOpen(true)}
-              placeholder="Search Indian state, district, or crop belt"
+              placeholder="Search state or district..."
               style={{ color: '#111827', backgroundColor: '#ffffff' }}
-              className="w-full h-[42px] bg-white text-[14px] text-[#111827] pl-11 pr-9 rounded-full border border-transparent focus:outline-none focus:ring-2 focus:ring-sky-400/50 placeholder:text-[#6b7280] shadow-sm transition"
+              className="w-full h-[38px] sm:h-[42px] bg-white text-[13px] sm:text-[14px] text-[#111827] pl-9 sm:pl-11 pr-8 sm:pr-9 rounded-full border border-transparent focus:outline-none focus:ring-2 focus:ring-sky-400/50 placeholder:text-[#6b7280] shadow-sm transition"
             />
             {searchQuery && (
               <button
@@ -241,16 +239,16 @@ export default function Navbar({
       </div>
 
       {/* Row 2: Menu + Discover | Category Tabs + Compare Pill */}
-      <div className="h-[42px] px-4 sm:px-6 flex items-center justify-between gap-3 bg-[#1c1c1e]">
-        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar min-w-0 sm:ml-[68px]">
+      <div className="h-[40px] sm:h-[42px] px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-3 bg-[#1c1c1e]">
+        <div className="flex items-center gap-0.5 sm:gap-1 overflow-x-auto no-scrollbar min-w-0 sm:ml-[68px]" style={{ WebkitOverflowScrolling: 'touch' }}>
           <button
             onClick={onOpenMobileMenu}
-            className="flex items-center gap-2.5 pr-3 py-1.5 text-[13px] text-zinc-300 hover:text-white transition cursor-pointer shrink-0"
+            className="flex items-center gap-1.5 sm:gap-2.5 pr-2 sm:pr-3 py-1.5 text-[12.5px] sm:text-[13px] text-zinc-300 hover:text-white transition cursor-pointer shrink-0"
             aria-label="Discover all modules"
             title="Discover all modules"
           >
             <Menu className="w-4 h-4" />
-            <span>Discover</span>
+            <span className="hidden min-[400px]:inline">Discover</span>
           </button>
 
           <span className="h-3.5 w-px bg-[#4a4a52] mx-2 shrink-0" />

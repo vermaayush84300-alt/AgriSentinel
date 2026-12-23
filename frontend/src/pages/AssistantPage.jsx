@@ -100,13 +100,6 @@ export default function AssistantPage({
     }
   };
 
-  const quickQuestions = [
-    'What does this NDVI value mean?',
-    'Why is vegetation stress suspected in this region?',
-    'What is the difference between NDVI and NDMI?',
-    'Summarize the latest regional assessment.'
-  ];
-
   return (
     <div className={compact ? 'relative flex h-full min-h-0 min-w-0 flex-col' : 'grid grid-cols-1 lg:grid-cols-3 gap-5 h-[calc(100vh-120px)] min-h-[560px]'}>
       {/* Chat Column */}
@@ -204,19 +197,6 @@ export default function AssistantPage({
             </div>
           )}
           <div ref={messageEnd} />
-        </div>
-
-        {/* Quick Suggestion Pills */}
-        <div className={compact ? 'max-h-24 shrink-0 overflow-y-auto border-t border-[#2e2e36] bg-[#18181c] p-2 flex flex-wrap gap-1.5' : 'p-2 border-t border-[#2e2e36] bg-[#18181c] flex overflow-x-auto gap-2'}>
-          {quickQuestions.map((q, i) => (
-            <button
-              key={i}
-              onClick={() => handleSend(q)}
-              className={`${compact ? 'text-xs' : 'text-[13px] whitespace-nowrap shrink-0'} bg-[#28282e] border border-[#3a3a44] hover:border-emerald-400 hover:text-white text-zinc-200 px-3 py-1.5 rounded-full transition cursor-pointer`}
-            >
-              {q}
-            </button>
-          ))}
         </div>
 
         {/* Input Bar */}

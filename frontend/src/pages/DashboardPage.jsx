@@ -146,11 +146,11 @@ export default function DashboardPage({
   return (
     <div
       ref={containerRef}
-      className="flex flex-col lg:flex-row h-[calc(100vh-6.25rem)] min-h-[580px] bg-[#18181c] overflow-hidden relative"
+      className="flex flex-col lg:flex-row lg:h-[calc(100dvh-100px)] min-h-[calc(100dvh-96px)] bg-[#18181c] lg:overflow-hidden relative"
     >
-      {/* Left Dark MSN-Style Sidebar Panel */}
+      {/* Left Dark MSN-Style Sidebar Panel (stacks cleanly below map on mobile) */}
       {!panelCollapsed && (
-        <aside className="w-full lg:w-[310px] xl:w-[325px] shrink-0 bg-[#1f1f24] text-white border-b lg:border-b-0 lg:border-r border-[#2e2e36] overflow-y-auto p-3.5 space-y-4 z-20 max-h-[42vh] lg:max-h-none">
+        <aside className="order-2 lg:order-1 w-full lg:w-[310px] xl:w-[325px] shrink-0 bg-[#1f1f24] text-white border-t lg:border-t-0 lg:border-r border-[#2e2e36] lg:overflow-y-auto p-3.5 space-y-4 z-20">
           {/* Active Region Conditions Card */}
           <section className="bg-[#28282e] rounded-2xl p-4 border border-[#35353f] shadow-md">
             <div className="flex items-start justify-between gap-2">
@@ -350,8 +350,8 @@ export default function DashboardPage({
         </aside>
       )}
 
-      {/* Right Full-Viewport Interactive Map */}
-      <div className="flex-1 relative min-w-0 h-full">
+      {/* Right Full-Viewport Interactive Map (first on mobile with generous height) */}
+      <div className="order-1 lg:order-2 flex-1 relative min-w-0 h-[58dvh] min-h-[360px] lg:h-full">
         <MapComponent
           center={[22.5, 79.5]}
           zoom={4.5}
@@ -457,7 +457,7 @@ export default function DashboardPage({
 
         {/* Top-Right Floating Map Search + Zoom/Fullscreen Stack */}
         <div className="absolute top-3 right-3 z-30 flex flex-col items-end gap-2">
-          <div ref={searchBoxRef} className="relative w-56 sm:w-64">
+          <div ref={searchBoxRef} className="hidden sm:block relative w-56 sm:w-64">
             <div className="flex items-center bg-[#1f1f24] border border-[#3a3a44] rounded-full px-3.5 py-1.5 shadow-xl">
               <input
                 type="text"
