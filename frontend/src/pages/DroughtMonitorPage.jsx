@@ -165,31 +165,45 @@ export default function DroughtMonitorPage({
         Explore trained village drought map
       </button>
 
-      {/* Main Drought Status Banner */}
-      <div className={`p-6 rounded-2xl border ${catStyle.color} flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-2xs`}>
-        <div className="space-y-2">
-          <div className="flex items-center space-x-2">
-            <CatIcon className="w-6 h-6 shrink-0" />
-            <span className="text-xs font-bold uppercase tracking-wider">Assessment Status</span>
+      {/* Clean MSN-Weather-style Summary Strip */}
+      <div className="rounded-xl border border-[#2e2e36] bg-[#1f1f24] p-5 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="space-y-1.5 min-w-0">
+          <div className="flex items-center gap-2 text-xs text-zinc-400">
+            <span className={`w-2.5 h-2.5 rounded-full ${
+              activeCategory.includes('High') ? 'bg-rose-500'
+                : activeCategory.includes('Moderate') ? 'bg-amber-400'
+                : activeCategory.includes('Watch') ? 'bg-sky-400'
+                : 'bg-emerald-400'
+            }`} />
+            <span className="font-medium">{currentRegion.state || currentRegion.name} · Current Assessment</span>
           </div>
-          <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+          <h3 className="text-2xl font-semibold tracking-tight text-white">
             {activeCategory}
           </h3>
-          <p className="text-xs max-w-2xl leading-relaxed text-slate-700">
+          <p className="text-sm max-w-2xl leading-relaxed text-zinc-300">
             {assessment?.scientific_explanation || (
               isDroughtZone
-                ? 'Persistent negative rainfall departure (-26.4%) combined with reduced root-zone soil moisture and lower NDMI indicates developing agricultural water stress.'
-                : 'Precipitation totals and surface moisture levels are matching historical climatological baselines.'
+                ? 'Persistent negative rainfall departure combined with reduced root-zone soil moisture and lower NDMI indicates developing agricultural water stress.'
+                : 'Precipitation totals and surface moisture levels are matching historical seasonal baselines.'
             )}
           </p>
         </div>
 
-        <div className="bg-white/90 backdrop-blur-xs p-4 rounded-xl border border-slate-200/80 shadow-2xs text-center shrink-0 min-w-[180px]">
-          <span className="text-[13px] text-slate-500 font-semibold block uppercase">Composite Drought Index</span>
-          <div className="text-3xl font-mono font-extrabold text-slate-900 my-1">
-            {assessment?.composite_drought_index ?? (isDroughtZone ? 0.58 : 0.18)}
+        <div className="bg-[#26262d] px-5 py-3.5 rounded-xl border border-[#34343d] text-center shrink-0 min-w-[200px]">
+          <span className="text-xs text-zinc-400 block">Composite Drought Index</span>
+          <div className="text-4xl font-light font-mono tabular-nums text-white my-0.5">
+            {Number(assessment?.composite_drought_index ?? (isDroughtZone ? 0.58 : 0.18)).toFixed(3)}
           </div>
-          <div className="text-xs text-slate-500">Scale: 0.0 (Normal) to 1.0 (Critical)</div>
+          <div className="w-full h-1.5 rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 mt-2 relative">
+            <span
+              className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-white border-2 border-[#18181c] shadow"
+              style={{ left: `${Math.min(100, Math.max(0, Number(assessment?.composite_drought_index ?? (isDroughtZone ? 0.58 : 0.18)) * 100))}%` }}
+            />
+          </div>
+          <div className="flex justify-between text-[11px] text-zinc-400 mt-1">
+            <span>0.0 Normal</span>
+            <span>1.0 Critical</span>
+          </div>
         </div>
       </div>
 
@@ -354,37 +368,53 @@ export default function DroughtMonitorPage({
             <p className="text-[13px] text-slate-500">Scientifically transparent thresholds calibrated for agricultural decision support.</p>
           </div>
 
-          <div className="space-y-2 text-xs">
-            <div className="p-2.5 rounded-lg border border-emerald-200 bg-emerald-50/60 flex items-center justify-between">
-              <div>
-                <span className="font-bold text-emerald-900">Normal Indicators (CDI &lt; 0.25)</span>
-                <p className="text-[13px] text-emerald-800">Moisture and precipitation within expected seasonal envelope.</p>
+          <div className="divide-y divide-[#2e2e36] text-xs">
+            <div className="py-2.5 flex items-center justify-between gap-3">
+              <div className="flex items-start gap-2.5">
+                <span className="mt-1.5 w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0" />
+                <div>
+                  <span className="font-semibold text-white">Normal Indicators</span>
+                  <span className="ml-2 font-mono text-zinc-400">CDI &lt; 0.25</span>
+                  <p className="text-xs text-zinc-400 mt-0.5">Moisture and precipitation within expected seasonal envelope.</p>
+                </div>
               </div>
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
             </div>
 
-            <div className="p-2.5 rounded-lg border border-blue-200 bg-blue-50/60 flex items-center justify-between">
-              <div>
-                <span className="font-bold text-blue-900">Watch (CDI 0.25 - 0.45)</span>
-                <p className="text-[13px] text-blue-800">Early moisture departure; surveillance recommended over upcoming satellite pass.</p>
+            <div className="py-2.5 flex items-center justify-between gap-3">
+              <div className="flex items-start gap-2.5">
+                <span className="mt-1.5 w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0" />
+                <div>
+                  <span className="font-semibold text-white">Watch</span>
+                  <span className="ml-2 font-mono text-zinc-400">0.25 – 0.45</span>
+                  <p className="text-xs text-zinc-400 mt-0.5">Early moisture departure; surveillance recommended over upcoming pass.</p>
+                </div>
               </div>
-              <Info className="w-4 h-4 text-blue-600 shrink-0" />
+              <Info className="w-4 h-4 text-sky-400 shrink-0" />
             </div>
 
-            <div className="p-2.5 rounded-lg border border-amber-200 bg-amber-50/60 flex items-center justify-between">
-              <div>
-                <span className="font-bold text-amber-900">Moderate Concern (CDI 0.45 - 0.70)</span>
-                <p className="text-[13px] text-amber-800">Noticeable multi-factor deficit; water stress probable in rainfed parcels.</p>
+            <div className="py-2.5 flex items-center justify-between gap-3">
+              <div className="flex items-start gap-2.5">
+                <span className="mt-1.5 w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0" />
+                <div>
+                  <span className="font-semibold text-white">Moderate Concern</span>
+                  <span className="ml-2 font-mono text-zinc-400">0.45 – 0.70</span>
+                  <p className="text-xs text-zinc-400 mt-0.5">Noticeable multi-factor deficit; water stress probable in rainfed parcels.</p>
+                </div>
               </div>
-              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
             </div>
 
-            <div className="p-2.5 rounded-lg border border-rose-200 bg-rose-50/60 flex items-center justify-between">
-              <div>
-                <span className="font-bold text-rose-900">High Concern (CDI &ge; 0.70)</span>
-                <p className="text-[13px] text-rose-800">Critical rainfall deficiency and deep soil moisture exhaustion.</p>
+            <div className="py-2.5 flex items-center justify-between gap-3">
+              <div className="flex items-start gap-2.5">
+                <span className="mt-1.5 w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0" />
+                <div>
+                  <span className="font-semibold text-white">High Concern</span>
+                  <span className="ml-2 font-mono text-zinc-400">CDI ≥ 0.70</span>
+                  <p className="text-xs text-zinc-400 mt-0.5">Critical rainfall deficiency and deep soil moisture exhaustion.</p>
+                </div>
               </div>
-              <AlertOctagon className="w-4 h-4 text-rose-600 shrink-0" />
+              <AlertOctagon className="w-4 h-4 text-rose-400 shrink-0" />
             </div>
           </div>
 

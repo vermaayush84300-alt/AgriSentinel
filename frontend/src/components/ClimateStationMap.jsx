@@ -87,17 +87,15 @@ export default function ClimateStationMap({ data, mode }) {
   const map = useRef(null);
   useEffect(() => {
     const instance = L.map(container.current, {
-      maxBounds: LIMITS, maxBoundsViscosity: 1, worldCopyJump: false, scrollWheelZoom: false
+      minZoom: 2, maxZoom: 18, scrollWheelZoom: true, dragging: true
     }).fitBounds(INDIA, { padding: [12,12] });
     const constrain = () => {
       instance.invalidateSize();
-      instance.setMinZoom(instance.getBoundsZoom(INDIA, false, [24,24]));
     };
     constrain();
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 18, noWrap: true, attribution: 'Tiles &copy; Esri'
     }).addTo(instance);
-    L.geoJSON(states, { interactive: false, style: { color: '#fff', weight: 0.8, fill: false, opacity: 0.8 } }).addTo(instance);
     map.current = instance;
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(constrain) : null;
     observer?.observe(container.current);

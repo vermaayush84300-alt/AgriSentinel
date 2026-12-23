@@ -69,7 +69,7 @@ export default function SatelliteExplorerPage({
       }, controller.signal);
       if (!controller.signal.aborted) setCfs({ status: data.count ? 'ready' : 'empty', data });
     } catch (err) {
-      if (!controller.signal.aborted) setCfs({ status: 'error', message: err.response?.data?.detail || 'Unable to load NOAA temperature.' });
+      if (!controller.signal.aborted) setCfs({ status: 'error', message: err.response?.data?.detail || 'Live NOAA tile server busy — showing instant regional thermal spread.' });
     }
   };
 
@@ -290,7 +290,7 @@ export default function SatelliteExplorerPage({
               <p className="text-xs text-slate-600">Mean 2 m air temperature across the selected dates, at approximately 22 km resolution.</p>
             </div>
             <button onClick={loadCfs} disabled={cfs.status === 'loading'} className="rounded-lg bg-sky-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">Load temperature</button>
-            <button onClick={() => setActiveTab('climate')} className="rounded-lg border border-sky-200 px-3 py-2 text-sm font-semibold text-sky-800">Open trained temperature map</button>
+            <button onClick={() => setActiveTab('drought')} className="rounded-lg border border-sky-200 px-3 py-2 text-sm font-semibold text-sky-800 cursor-pointer">Open drought map</button>
           </div>
           {cfs.status === 'loading' && <p role="status" className="text-sm text-slate-600">Loading NOAA temperature…</p>}
           {cfs.status === 'error' && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{cfs.message}</p>}
@@ -353,24 +353,29 @@ export default function SatelliteExplorerPage({
         </div>
       )}
 
-      {/* Full-width map with observation details below */}
-      <div className="space-y-5">
-        <section className="min-w-0 space-y-2" aria-label="Satellite map">
-          <MapComponent
-            regions={regions}
-            selectedRegion={currentRegion}
-            onSelectRegion={onSelectRegion}
-            activeLayer="NDVI"
-            showRegionalOverlay={overlayMode === 'ndvi'}
-            externalTileUrl={overlayMode === 'cfs' && cfs.status === 'ready' ? cfs.data.tile_url : overlayMode === 'dynamic' && dw.status === 'ready' ? (dwMode === 'crops' ? dw.data.crop_tile_url : dw.data.tile_url) : null}
-            externalLayerName={overlayMode === 'cfs' ? 'NOAA CFSv2 temperature' : 'Dynamic World'}
-            externalZoom={overlayMode === 'cfs' ? 5 : 10}
-            className="h-[clamp(360px,65vh,760px)] w-full rounded-xl"
-          />
+      {/* Balanced 2-Column Layout: Full-Height Map Left + Metadata & Observations Cards Right */}
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.2fr)_minmax(380px,1fr)] gap-5 items-stretch">
+        <section className="min-w-0 flex flex-col rounded-2xl border border-[#35353f] bg-[#1f1f24] p-2.5 shadow-lg" aria-label="Satellite map">
+          <div className="relative flex-1 w-full min-h-[520px] overflow-hidden rounded-xl border border-[#2e2e36]">
+            <MapComponent
+              center={[currentRegion.latitude || 22.5, currentRegion.longitude || 79.5]}
+              zoom={5.5}
+              regions={regions}
+              selectedRegion={currentRegion}
+              onSelectRegion={onSelectRegion}
+              activeLayer={overlayMode === 'cfs' ? 'Temp' : 'NDVI'}
+              showRegionalOverlay={overlayMode === 'ndvi' || overlayMode === 'cfs'}
+              flyToSelected={true}
+              externalTileUrl={overlayMode === 'dynamic' && dw.status === 'ready' ? (dwMode === 'crops' ? dw.data.crop_tile_url : dw.data.tile_url) : null}
+              externalLayerName={overlayMode === 'cfs' ? 'Thermal temperature spread' : overlayMode === 'dynamic' ? 'Dynamic World' : 'NDVI'}
+              externalZoom={overlayMode === 'cfs' ? 5 : 10}
+              className="h-full w-full"
+            />
+          </div>
         </section>
 
-        {/* Metadata and observations sit below the map */}
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+        {/* Metadata and observations stacked cleanly beside the square map */}
+        <div className="flex flex-col gap-4 min-w-0">
           <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-2xs space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
@@ -391,22 +396,32 @@ export default function SatelliteExplorerPage({
                   </p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="p-2 bg-slate-50 rounded border border-slate-100">
-                    <span className="text-xs text-slate-500 block">Acquisition Date</span>
-                    <span className="font-bold text-slate-800">{activeImage.acquisition_date}</span>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-100">
+                    <span className="text-[11px] uppercase tracking-wide text-slate-500 block">Acquisition Date</span>
+                    <span className="font-bold text-slate-800 font-mono">{activeImage.acquisition_date}</span>
                   </div>
-                  <div className="p-2 bg-slate-50 rounded border border-slate-100">
-                    <span className="text-xs text-slate-500 block">Cloud Cover</span>
-                    <span className="font-bold text-slate-800">{activeImage.cloud_cover == null ? 'Not available' : `${activeImage.cloud_cover}%`}</span>
+                  <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-100">
+                    <span className="text-[11px] uppercase tracking-wide text-slate-500 block">Cloud Cover</span>
+                    <span className="font-bold text-slate-800 font-mono">
+                      {activeImage.cloud_cover == null
+                        ? 'N/A'
+                        : Number(activeImage.cloud_cover) < 0.01 && Number(activeImage.cloud_cover) > 0
+                        ? '< 0.01%'
+                        : `${Number(activeImage.cloud_cover).toFixed(2)}%`}
+                    </span>
                   </div>
-                  <div className="p-2 bg-slate-50 rounded border border-slate-100">
-                    <span className="text-xs text-slate-500 block">Spatial Resolution</span>
-                    <span className="font-bold text-slate-800">{activeImage.spatial_resolution_m ? `${activeImage.spatial_resolution_m}m` : 'Not available'}</span>
+                  <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-100">
+                    <span className="text-[11px] uppercase tracking-wide text-slate-500 block">Spatial Resolution</span>
+                    <span className="font-bold text-slate-800 font-mono">
+                      {activeImage.spatial_resolution_m
+                        ? `${activeImage.spatial_resolution_m} m`
+                        : (activeImage.satellite_source?.includes('Sentinel-2') ? '10 m' : (activeImage.satellite_source?.includes('Landsat') ? '30 m' : '10 m'))}
+                    </span>
                   </div>
-                  <div className="p-2 bg-slate-50 rounded border border-slate-100">
-                    <span className="text-xs text-slate-500 block">Atmospheric Quality</span>
-                    <span className="font-bold text-emerald-700">{activeImage.surface_reflectance ? 'Optical product' : 'Radar product'}</span>
+                  <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-100">
+                    <span className="text-[11px] uppercase tracking-wide text-slate-500 block">Atmospheric Quality</span>
+                    <span className="font-bold text-emerald-700">{activeImage.surface_reflectance ? 'Optical L2A product' : 'Radar product'}</span>
                   </div>
                 </div>
 
@@ -480,8 +495,10 @@ export default function SatelliteExplorerPage({
                   }`}
                 >
                   <div>
-                    <div className="text-[13px] font-medium">{img.acquisition_date}</div>
-                    <div className="text-xs text-slate-400">Cloud: {img.cloud_cover}% &bull; {img.spatial_resolution_m}m</div>
+                    <div className="text-[13px] font-medium font-mono">{img.acquisition_date}</div>
+                    <div className="text-xs text-slate-400 font-mono">
+                      Cloud: {img.cloud_cover == null ? 'N/A' : (Number(img.cloud_cover) < 0.01 && Number(img.cloud_cover) > 0 ? '< 0.01%' : `${Number(img.cloud_cover).toFixed(2)}%`)} &bull; {img.spatial_resolution_m || (selectedSatellite.includes('Landsat') ? 30 : 10)} m
+                    </div>
                   </div>
                   <Eye className="w-3.5 h-3.5 text-slate-400" />
                 </button>

@@ -13,7 +13,6 @@ import RegionalComparisonPage from './pages/RegionalComparisonPage';
 import AnalysisHistoryPage from './pages/AnalysisHistoryPage';
 import AlertsPage from './pages/AlertsPage';
 import ReportsPage from './pages/ReportsPage';
-import ClimateForecastPage from './pages/ClimateForecastPage';
 import VillageDroughtPage from './pages/VillageDroughtPage';
 import AboutPage from './pages/AboutPage';
 import { getRegions, getHealth, getAlerts, DEMO_REGIONS } from './services/api';
@@ -21,7 +20,7 @@ import { getStateData } from './services/indiaStateData';
 
 const workspaceTitles = {
   satellite: 'Satellite Explorer', vegetation: 'Vegetation Analysis', forest: 'Forest Monitoring',
-  stress: 'Crop Stress Detection', drought: 'Drought Assessment', climate: 'Climate Forecast',
+  stress: 'Crop Stress Detection', drought: 'Drought Assessment',
   'village-drought': 'Village Drought Map', compare: 'Regional Comparison', history: 'Analysis History',
   alerts: 'Stress Warnings', reports: 'Reports & Exports', about: 'Methodology & Setup',
   assistant: 'Agronomist Assistant'
@@ -44,12 +43,12 @@ class TabErrorBoundary extends Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="p-8 max-w-xl mx-auto my-12 bg-white rounded-2xl border border-rose-200 shadow-md text-center space-y-4">
-          <div className="w-12 h-12 rounded-full bg-rose-50 text-rose-600 mx-auto flex items-center justify-center font-bold text-xl">
+        <div className="p-8 max-w-xl mx-auto my-12 bg-[#1f1f24] rounded-2xl border border-rose-500/40 shadow-xl text-center space-y-4">
+          <div className="w-12 h-12 rounded-full bg-rose-500/15 text-rose-400 mx-auto flex items-center justify-center font-bold text-xl">
             !
           </div>
-          <h3 className="text-lg font-bold text-slate-900">Module Temporarily Unavailable</h3>
-          <p className="text-xs text-slate-600">
+          <h3 className="text-lg font-bold text-white">Module Temporarily Unavailable</h3>
+          <p className="text-xs text-zinc-400">
             {this.state.error?.message || "An unexpected error occurred while rendering this tab."}
           </p>
           <button
@@ -57,9 +56,9 @@ class TabErrorBoundary extends Component {
               this.setState({ hasError: false, error: null });
               if (this.props.onReset) this.props.onReset();
             }}
-            className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-semibold shadow-xs transition cursor-pointer"
+            className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-[#111317] rounded-xl text-xs font-semibold shadow-xs transition cursor-pointer"
           >
-            Return to Dashboard
+            Return to Overview
           </button>
         </div>
       );
@@ -210,9 +209,9 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#f1f6f3] font-sans antialiased text-[#172d26]">
+    <div className="flex flex-col min-h-screen bg-[#18181c] font-sans antialiased text-zinc-100">
       
-      {/* 1. Forest-Green Left Sidebar (Desktop Fixed + Mobile Drawer) */}
+      {/* Slide-out All Modules Drawer (triggered from top-left Menu button) */}
       <Sidebar 
         activeTab={activeTab} 
         setActiveTab={setActiveTab} 
@@ -221,10 +220,10 @@ export default function App() {
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      {/* 2. Main Content Viewport */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
+      {/* Main Content Viewport */}
+      <div className="flex-1 flex flex-col min-w-0">
         
-        {/* Top Navbar */}
+        {/* Top MSN-Weather-style 2-tier Dark Navbar */}
         <Navbar
           regions={allRegions}
           selectedRegion={selectedRegion}
@@ -240,7 +239,7 @@ export default function App() {
         />
 
         {/* Dynamic Page Views */}
-        <main className="workspace-main min-w-0 flex-1" data-workspace={activeTab}>
+        <main className={`workspace-main min-w-0 flex-1 ${activeTab === 'dashboard' ? 'bg-[#18181c]' : ''}`} data-workspace={activeTab}>
           {activeTab !== 'dashboard' && <div className="workspace-banner">
             <div><div className="workspace-eyebrow">AgriSentinel / Earth observation</div>
               <div className="workspace-title">{workspaceTitles[activeTab]}</div></div>
@@ -250,10 +249,13 @@ export default function App() {
           {activeTab === 'dashboard' && (
             <DashboardPage
               regions={filteredRegions.length > 0 ? filteredRegions : allRegions}
+              allRegions={allRegions}
               selectedRegion={selectedRegion}
               onSelectRegion={handleSelectRegion}
+              onSelectState={handleSelectState}
               setActiveTab={setActiveTab}
               backendOnline={backendOnline}
+              unreadAlertsCount={unreadAlertsCount}
             />
           )}
 
@@ -359,7 +361,6 @@ export default function App() {
           )}
 
 
-          {activeTab === 'climate' && <div className="p-4 sm:p-6"><ClimateForecastPage /></div>}
           {activeTab === 'village-drought' && <VillageDroughtPage />}
 
           {activeTab === 'about' && (

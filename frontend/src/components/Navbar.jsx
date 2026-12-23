@@ -1,16 +1,25 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { 
-  Search, 
-  Calendar, 
-  ChevronDown, 
-  X, 
-  MapPin, 
-  RefreshCw,
-  Bell,
+import {
+  Search,
+  X,
+  MapPin,
   Menu,
-  CheckCircle2
+  Settings,
+  Sparkles,
+  Sprout
 } from 'lucide-react';
 import { INDIAN_STATES } from '../services/api';
+
+const PRIMARY_TABS = [
+  { id: 'dashboard', label: 'Overview' },
+  { id: 'satellite', label: 'Maps' },
+  { id: 'vegetation', label: 'Vegetation' },
+  { id: 'stress', label: 'Crop Stress' },
+  { id: 'drought', label: 'Severe Drought' },
+  { id: 'forest', label: 'Forest' },
+  { id: 'alerts', label: 'Alerts' },
+  { id: 'reports', label: 'Reports' }
+];
 
 export default function Navbar({
   regions = [],
@@ -27,9 +36,35 @@ export default function Navbar({
 }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [dateRange, setDateRange] = useState('Apr 2025 - Jun 2025');
-  const [dateMenuOpen, setDateMenuOpen] = useState(false);
+  const [hiddenOnScroll, setHiddenOnScroll] = useState(false);
   const searchContainerRef = useRef(null);
+  const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    setHiddenOnScroll(false);
+    lastScrollY.current = window.scrollY || 0;
+  }, [activeTab]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      if (activeTab === 'dashboard' || isDropdownOpen) {
+        setHiddenOnScroll(false);
+        return;
+      }
+      const currentY = window.scrollY || document.documentElement.scrollTop || 0;
+      if (currentY <= 72) {
+        setHiddenOnScroll(false);
+      } else if (currentY > lastScrollY.current + 6) {
+        setHiddenOnScroll(true);
+      } else if (currentY < lastScrollY.current - 6) {
+        setHiddenOnScroll(false);
+      }
+      lastScrollY.current = currentY;
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [activeTab, isDropdownOpen]);
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -72,30 +107,31 @@ export default function Navbar({
     onSelectState('');
   };
 
-  const dateOptions = [
-    'Apr 2025 - Jun 2025',
-    'Jan 2025 - Mar 2025',
-    'Oct 2024 - Dec 2024',
-    'Jul 2024 - Sep 2024 (Kharif)',
-    'Apr 2024 - Jun 2024 (Zaid)',
-  ];
-
   return (
-    <header className="workspace-navbar bg-[#f8faf9] border-b border-[#d3dfe3] h-14 px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-40 select-none">
-      <div className="flex items-center gap-3 flex-1 min-w-0">
-        {/* Mobile Menu Trigger */}
+    <header
+      className={`bg-[#1c1c1e] text-white sticky top-0 z-40 select-none border-b border-[#2c2c30] transition-transform duration-300 ease-in-out ${
+        hiddenOnScroll ? '-translate-y-full pointer-events-none' : ''
+      }`}
+    >
+      {/* Row 1: Exact MSN Weather header — Brand + White Pill Search + Settings Gear */}
+      <div className="h-[58px] px-4 sm:px-6 flex items-center justify-between gap-4">
+        {/* Brand Wordmark */}
         <button
-          onClick={onOpenMobileMenu}
-          className="lg:hidden p-2 rounded-lg border border-[#d3dfe3] bg-white text-[#172d26] hover:bg-[#f2f4ef] cursor-pointer"
-          aria-label="Open navigation menu"
+          onClick={() => setActiveTab('dashboard')}
+          className="flex items-center gap-2 shrink-0 cursor-pointer group"
         >
-          <Menu className="w-4 h-4" />
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-tr from-[#38bdf8] via-[#10b981] to-[#f472b6] text-white shadow-sm">
+            <Sprout className="w-4 h-4 stroke-[2.6]" />
+          </span>
+          <span className="text-[20px] tracking-tight font-semibold leading-none text-white">
+            agri<span className="font-normal text-white">sentinel</span>
+          </span>
         </button>
 
-        {/* Location & State Search */}
-        <div ref={searchContainerRef} className="flex-1 max-w-lg relative">
+        {/* Centered Bright White Pill Search Bar (exact MSN Weather style) */}
+        <div ref={searchContainerRef} className="flex-1 max-w-[660px] relative mx-auto">
           <div className="relative flex items-center">
-            <Search className="w-4 h-4 text-[#6d7c71] absolute left-3 pointer-events-none" />
+            <Search className="w-[18px] h-[18px] text-[#6b7280] absolute left-4 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
@@ -104,25 +140,26 @@ export default function Navbar({
                 setIsDropdownOpen(true);
               }}
               onFocus={() => setIsDropdownOpen(true)}
-              placeholder="Search Indian state, district, or crop belt..."
-              className="w-full bg-[#f1f6f3] text-sm text-[#172d26] pl-9 pr-8 py-2 rounded-lg border border-[#d0dcd6] focus:border-[#105344] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#105344]/15 placeholder:text-[#7c8a80] transition"
+              placeholder="Search Indian state, district, or crop belt"
+              style={{ color: '#111827', backgroundColor: '#ffffff' }}
+              className="w-full h-[42px] bg-white text-[14px] text-[#111827] pl-11 pr-9 rounded-full border border-transparent focus:outline-none focus:ring-2 focus:ring-sky-400/50 placeholder:text-[#6b7280] shadow-sm transition"
             />
             {searchQuery && (
               <button
                 onClick={clearSearch}
-                className="absolute right-2.5 text-[#6d7c71] hover:text-[#172d26] cursor-pointer"
+                className="absolute right-3.5 text-[#6b7280] hover:text-[#111827] cursor-pointer"
                 aria-label="Clear location search"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-4 h-4" />
               </button>
             )}
           </div>
 
           {isDropdownOpen && (
-            <div className="absolute top-11 left-0 right-0 bg-white border border-[#d0dcd6] rounded-lg shadow-lg z-50 overflow-hidden max-h-80 overflow-y-auto divide-y divide-[#eef1ec]">
+            <div className="absolute top-[48px] left-0 right-0 bg-[#222226] border border-[#3a3a42] rounded-2xl shadow-2xl z-50 overflow-hidden max-h-80 overflow-y-auto divide-y divide-[#2f2f36] text-zinc-100">
               {matchingStates.length > 0 && (
-                <div className="p-2.5 bg-[#fafaf7]">
-                  <div className="text-xs font-semibold text-[#6d7c71] uppercase tracking-wider px-1 mb-1.5">
+                <div className="p-3 bg-[#1c1c1e]">
+                  <div className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider px-1 mb-2">
                     Indian States &amp; Union Territories
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-1">
@@ -130,10 +167,10 @@ export default function Navbar({
                       <button
                         key={state}
                         onClick={() => handleSelectStateDirect(state)}
-                        className={`text-left px-2.5 py-1.5 rounded-md text-xs transition truncate cursor-pointer ${
+                        className={`text-left px-2.5 py-1.5 rounded-lg text-xs transition truncate cursor-pointer ${
                           selectedState === state
-                            ? 'bg-[#e6f0ea] text-[#105344] font-semibold'
-                            : 'text-[#2c3a31] hover:bg-[#eef2ec]'
+                            ? 'bg-emerald-500/20 text-emerald-300 font-semibold'
+                            : 'text-zinc-200 hover:bg-[#2c2c34]'
                         }`}
                       >
                         {state}
@@ -143,8 +180,8 @@ export default function Navbar({
                 </div>
               )}
 
-              <div className="p-2">
-                <div className="text-xs font-semibold text-[#6d7c71] uppercase tracking-wider px-2 py-1">
+              <div className="p-2.5">
+                <div className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider px-2 py-1">
                   Monitored Areas ({matchingRegions.length})
                 </div>
                 {matchingRegions.length > 0 ? (
@@ -153,27 +190,27 @@ export default function Navbar({
                       <button
                         key={region.id}
                         onClick={() => handleSelectRegion(region)}
-                        className="w-full flex items-center justify-between px-2.5 py-2 rounded-md hover:bg-[#f1f6f3] cursor-pointer transition text-xs text-left group"
+                        className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg hover:bg-[#2c2c34] cursor-pointer transition text-xs text-left group"
                       >
                         <div className="flex items-center space-x-2.5 truncate">
-                          <MapPin className="w-3.5 h-3.5 text-[#187763] shrink-0" />
+                          <MapPin className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                           <div className="truncate">
-                            <span className="font-medium text-[#172d26] group-hover:text-[#105344]">
+                            <span className="font-medium text-white group-hover:text-emerald-300">
                               {region.name}
                             </span>
-                            <div className="text-[13px] text-[#6d7c71]">
+                            <div className="text-[12px] text-zinc-400">
                               {region.state} &bull; {region.district} &bull; {region.crop_type}
                             </div>
                           </div>
                         </div>
-                        <span className="text-[13px] font-mono font-semibold text-[#546e65] ml-2 shrink-0 tabular-nums">
+                        <span className="text-[12px] font-mono font-semibold text-emerald-300 ml-2 shrink-0 tabular-nums">
                           NDVI {(region.ndvi_mean ?? region.ndvi ?? 0.6).toFixed(2)}
                         </span>
                       </button>
                     ))}
                   </div>
                 ) : (
-                  <div className="px-3 py-3 text-xs text-[#6d7c71]">
+                  <div className="px-3 py-3 text-xs text-zinc-400">
                     No matching agricultural zones found.
                   </div>
                 )}
@@ -181,82 +218,80 @@ export default function Navbar({
             </div>
           )}
         </div>
+
+        {/* Right Minimal Settings Gear (exact MSN Weather style) */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={() => {
+              if (!backendOnline) onRetryConnection();
+              setActiveTab('about');
+            }}
+            className="relative p-2 rounded-full hover:bg-[#2c2c32] text-zinc-200 hover:text-white transition cursor-pointer"
+            title={backendOnline ? 'Methodology & Settings (API Live)' : 'Methodology & Settings (Sample Mode — click to retry)'}
+            aria-label="Settings"
+          >
+            <Settings className="w-[19px] h-[19px]" />
+            <span
+              className={`absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full ${
+                backendOnline ? 'bg-emerald-400' : 'bg-amber-400'
+              }`}
+            />
+          </button>
+        </div>
       </div>
 
-      {/* Right Status & Controls */}
-      <div className="flex items-center space-x-2 shrink-0">
-        {/* Observation Window Selector */}
-        <div className="relative hidden sm:block">
+      {/* Row 2: Menu + Discover | Category Tabs + Compare Pill */}
+      <div className="h-[42px] px-4 sm:px-6 flex items-center justify-between gap-3 bg-[#1c1c1e]">
+        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar min-w-0 sm:ml-[68px]">
           <button
-            onClick={() => setDateMenuOpen(!dateMenuOpen)}
-            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#f1f6f3] hover:bg-[#ecefe8] border border-[#d0dcd6] text-xs font-medium text-[#2c3a31] transition cursor-pointer"
+            onClick={onOpenMobileMenu}
+            className="flex items-center gap-2.5 pr-3 py-1.5 text-[13px] text-zinc-300 hover:text-white transition cursor-pointer shrink-0"
+            aria-label="Discover all modules"
+            title="Discover all modules"
           >
-            <Calendar className="w-3.5 h-3.5 text-[#546e65]" />
-            <span>{dateRange}</span>
-            <ChevronDown className="w-3 h-3 text-[#6d7c71]" />
+            <Menu className="w-4 h-4" />
+            <span>Discover</span>
           </button>
 
-          {dateMenuOpen && (
-            <div className="absolute right-0 top-10 w-52 bg-white border border-[#d0dcd6] rounded-lg shadow-lg z-50 py-1 text-xs">
-              {dateOptions.map((opt) => (
-                <button
-                  key={opt}
-                  onClick={() => {
-                    setDateRange(opt);
-                    setDateMenuOpen(false);
-                  }}
-                  className={`w-full text-left px-3 py-2 hover:bg-[#f1f6f3] transition cursor-pointer ${
-                    dateRange === opt ? 'font-semibold text-[#105344] bg-[#e8f3ef]' : 'text-[#2c3a31]'
-                  }`}
-                >
-                  {opt}
-                </button>
-              ))}
-            </div>
-          )}
+          <span className="h-3.5 w-px bg-[#4a4a52] mx-2 shrink-0" />
+
+          {PRIMARY_TABS.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-3 py-1.5 text-[13px] whitespace-nowrap transition cursor-pointer shrink-0 ${
+                  isActive
+                    ? 'text-white font-semibold'
+                    : 'text-[#d4d4d8] hover:text-white font-normal'
+                }`}
+              >
+                <span className="flex items-center gap-1.5">
+                  {tab.label}
+                  {tab.id === 'alerts' && unreadAlertsCount > 0 && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block" />
+                  )}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Stress Warnings Button */}
-        <button
-          onClick={() => setActiveTab('alerts')}
-          className="relative p-2 rounded-lg bg-[#f1f6f3] hover:bg-[#ecefe8] border border-[#d0dcd6] text-[#2c3a31] transition cursor-pointer"
-          title="View Stress Warnings"
-          aria-label="View Stress Warnings"
-        >
-          <Bell className="w-4 h-4" />
-          {unreadAlertsCount > 0 && (
-            <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-amber-600 text-white text-xs font-semibold flex items-center justify-center font-mono tabular-nums">
-              {unreadAlertsCount}
-            </span>
-          )}
-        </button>
-
-        {/* Satellite Source Indicator */}
-        <div className="hidden md:flex items-center space-x-1.5 px-2.5 py-1.5 bg-[#e8f3ef] rounded-lg border border-[#bfd9d2] text-[13px] font-medium text-[#105344]">
-          <CheckCircle2 className="w-3.5 h-3.5 text-[#187763]" />
-          <span>Sentinel-2 L2A</span>
-        </div>
-
-        {/* Backend Connectivity Status */}
-        {backendOnline ? (
-          <div 
-            className="flex items-center space-x-1.5 px-2.5 py-1.5 bg-white rounded-lg border border-[#d0dcd6] text-[13px] font-medium text-[#2c3a31]"
-            title="FastAPI Backend Connected"
-          >
-            <span className="w-2 h-2 rounded-full bg-[#187763]" />
-            <span className="hidden sm:inline">API Connected</span>
-            <span className="sm:hidden">Live</span>
-          </div>
-        ) : (
+        {/* Right Compare Pill (matches MSN Weather "Personalize" button) */}
+        <div className="hidden md:flex items-center shrink-0">
           <button
-            onClick={onRetryConnection}
-            className="flex items-center space-x-1.5 px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 rounded-lg border border-amber-300 text-[13px] font-medium text-amber-900 transition cursor-pointer"
-            title="Backend unreachable — click to retry"
+            onClick={() => setActiveTab('compare')}
+            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full border text-[13px] font-medium transition cursor-pointer ${
+              activeTab === 'compare'
+                ? 'bg-white text-[#1c1c1e] border-white'
+                : 'bg-[#2a2a2e] hover:bg-[#34343a] text-zinc-100 border-[#484850]'
+            }`}
           >
-            <RefreshCw className="w-3 h-3 text-amber-700" />
-            <span>Sample Mode</span>
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Compare</span>
           </button>
-        )}
+        </div>
       </div>
     </header>
   );
