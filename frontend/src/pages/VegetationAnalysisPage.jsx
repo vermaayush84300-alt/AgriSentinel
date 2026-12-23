@@ -69,7 +69,7 @@ export default function VegetationAnalysisPage({ regions = [], selectedRegion, o
     setLoading(true);
     setMessage('');
 
-    const timeout = setTimeout(() => controller.abort(), 7000);
+    const timeout = setTimeout(() => controller.abort(), 15000);
     getForestObservations({ latitude: lat, longitude: lon, start_date: start, end_date: end, radius_km: 5 }, controller.signal)
       .then(res => {
         if (controller.signal.aborted) return;

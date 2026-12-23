@@ -12,7 +12,15 @@ EE_AVAILABLE = False
 try:
     import ee
     try:
-        if settings.GEE_SERVICE_ACCOUNT and settings.GEE_PRIVATE_KEY_PATH:
+        if settings.GEE_SERVICE_ACCOUNT and settings.GEE_PRIVATE_KEY_JSON:
+            credentials = ee.ServiceAccountCredentials(
+                settings.GEE_SERVICE_ACCOUNT,
+                key_data=settings.GEE_PRIVATE_KEY_JSON,
+            )
+            ee.Initialize(credentials, **({"project": settings.GEE_PROJECT_ID} if settings.GEE_PROJECT_ID else {}))
+            EE_AVAILABLE = True
+            logger.info("Google Earth Engine initialized successfully with Service Account JSON.")
+        elif settings.GEE_SERVICE_ACCOUNT and settings.GEE_PRIVATE_KEY_PATH:
             credentials = ee.ServiceAccountCredentials(
                 settings.GEE_SERVICE_ACCOUNT,
                 settings.GEE_PRIVATE_KEY_PATH

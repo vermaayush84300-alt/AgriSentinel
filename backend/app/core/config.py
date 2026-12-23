@@ -49,6 +49,7 @@ class Settings(BaseSettings):
     GEE_PROJECT_ID: str | None = None
     GEE_SERVICE_ACCOUNT: str | None = None
     GEE_PRIVATE_KEY_PATH: str | None = None
+    GEE_PRIVATE_KEY_JSON: str | None = None
 
     # LLM / AI Assistant Config (Optional - falls back to grounded reasoning engine)
     GEMINI_API_KEY: str | None = None
